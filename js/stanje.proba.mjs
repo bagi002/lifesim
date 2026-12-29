@@ -1,0 +1,7 @@
+// Proba pravila bez slike:   node js/stanje.proba.mjs
+import * as S from './stanje.js'; import {SMEROVI, FAKULTETI, POSLOVI} from './podaci.js';
+let lose = 0; const da = (u, t) => { if (!u) { lose++; console.log('LOSE:', t) } };
+for (const k in SMEROVI) for (const f of SMEROVI[k].vodi) da(FAKULTETI[f], `${k} vodi na nepoznat fakultet ${f}`); for (const k in FAKULTETI) for (const p of FAKULTETI[k].poslovi) da(POSLOVI[p], `${k} vodi na nepoznat posao ${p}`);
+const zivi = (smer, vredan) => { const s = S.novo('ucenik', smer); for (let d = 0; d < 28; d++) { s.sitost = S.clamp(s.sitost + 30); s.danas.jeo = 1; if (S.skolski(s)) S.skola(s, .5); else S.prolaz(s, 440); s.sitost = S.clamp(s.sitost + 40); if (vredan) { s.znanje = S.clamp(s.znanje + S.koliko(s, 4.2)); S.primeni(s, {energija: -13, volja: 2}); s.danas.ucio = 1; s.danas.pomogao = 1 } S.prolaz(s, 420); s.volja = S.clamp(s.volja + 9); S.spavaj(s) } return s };
+for (const k in SMEROVI) { const a = zivi(k, 1), b = zivi(k, 0); da(a.znanje > b.znanje + 8, `${k}: ko uci, mora da zna vise`); da(a.ocene.length == 4, 'kontrolni je svakog petka'); da(a.energija > 40, 'ko spava, mora da ima snage'); for (const q of Object.keys(S.PAR)) da(Number.isFinite(a[q]) && a[q] >= 0, `${q} nije broj`); console.log(k.padEnd(15), 'vredan', a.znanje.toFixed(0), a.ocene.join(' '), '| lenj', b.znanje.toFixed(0), b.ocene.join(' ')) }
+console.log(lose ? `gresaka: ${lose}` : 'pravila rade'); process.exit(lose ? 1 : 0);

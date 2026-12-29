@@ -1,0 +1,181 @@
+"""Pece mirno svjetlo za kucu, bolnicu i prodavnicu (alati/<paket>.blend) -> svijet/svjetlo/<soba>-<vrsta>.jpg i svjetlo.json
+
+  alati/venv/bin/python alati_izrade/svjetlo.py nebo                 nebo bez sunca -> svijet/nebo.hdr
+  alati/venv/bin/python alati_izrade/svjetlo.py slike [mapa paket]   probne slike svih soba
+  alati/venv/bin/python alati_izrade/svjetlo.py peci 128 [sobe...]   svjetlo; broj je kvalitet
+  alati/venv/bin/python alati_izrade/svjetlo.py spojevi              samo zagladi spojeve u gotovim slikama
+"""
+import json, math, os, sys, time
+BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); os.chdir(BASE)
+import numpy as np
+SUNCE = np.array([.45, .62, .64]); SUNCE /= np.linalg.norm(SUNCE)      # nase koordinate, ka suncu
+VEL = {"dnevna": 2048, "spavaca": 2048, "hodnik": 1024, "kupatilo": 1024, "koliba": 1024, "vani": 2048, "teren": 1024,
+       "bol_soba": 2048, "ordinacija": 2048, "bol_hodnik": 2048, "balkon": 1024, "bol_vani": 2048, "bol_dolje": 1024, "prodavnica": 2048, "prod_vani": 2048, "baka_kuh": 2048, "baka_vani": 2048}
+PAKETI = {"kuca": ("dnevna", "spavaca", "hodnik", "kupatilo", "koliba", "vani", "teren"), "bolnica": ("bol_soba", "ordinacija", "bol_hodnik", "balkon", "bol_vani", "bol_dolje"), "prodavnica": ("prodavnica", "prod_vani"), "baka": ("baka_kuh", "baka_vani")}
+GLB = {"kuca": ("svijet/kuca.glb", "svijet/vani.glb"), "bolnica": ("svijet/bolnica.glb",), "prodavnica": ("svijet/prodavnica.glb",), "baka": ("svijet/baka.glb",)}
+SAKRIJ = {"bol_vani": ("bol_dolje", "bol_lisce2"), "bol_soba": ("bol_vani", "bol_lisce"), "ordinacija": ("bol_vani", "bol_lisce"), "balkon": ("bol_vani", "bol_lisce"), "bol_dolje": ("bol_vani", "bol_lisce")}      # bolnica: soba je na spratu, ulaz je u prizemlju
+DALEKO = ("teren", "bol_dolje")                # bez lampe
+LAMPE = {"dnevna": (2.8, 2.40, 2.7, 55), "hodnik": (6.86, 2.40, 3.8, 24), "kupatilo": (6.8, 2.40, 1.25, 28), "spavaca": (10.6, 2.40, 2.7, 46), "koliba": (17.2, 2.30, 10.1, 13), "vani": (6.05, 2.0, 5.75, 16), "bol_soba": (32.6, 2.42, 1.9, 60), "ordinacija": (37.1, 2.42, 1.75, 58), "bol_hodnik": (35.2, 2.42, 4.7, 52), "balkon": (29.35, 2.2, 1.0, 9), "bol_vani": (38.7, 2.35, 7.2, 40), "baka_kuh": (92.35, 2.05, 2.62, 42), "baka_vani": (93.85, 2.35, 5.6, 14), "prodavnica": (53.6, 2.70, 3.3, 92), "prod_vani": (55.1, 2.45, 6.9, 34)}
+JOS = {"bol_hodnik": [(31.4, 2.42, 4.7, 46), (38.4, 2.42, 4.7, 46), (41.0, 2.42, 4.7, 30)], "prodavnica": [(51.4, 2.70, 1.7, 55), (51.4, 2.70, 4.6, 50), (56.6, 2.70, 1.6, 55), (57.0, 2.70, 4.6, 50)], "bol_vani": [(31.6, 4.4, 8.6, 160)], "prod_vani": [(60.3, 4.4, 8.6, 160), (51.6, 2.45, 6.9, 26)]}      # ostale lampe u istoj sobi: ispecene cijele
+OUT = "svijet/svjetlo"; os.makedirs(OUT, exist_ok=True)
+
+
+def nebo():
+    import bpy
+    im = bpy.data.images.load(os.path.abspath("alati/polyhaven/alps_field/alps_field.hdr")); w, h = im.size; a = np.empty(w * h * 4, "f4"); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1, :, :3]
+    L = a.sum(2); y, x = np.unravel_index(L[:h // 2].argmax(), (h // 2, w)); u = (math.atan2(SUNCE[2], SUNCE[0]) / (2 * math.pi) + .5) * w; a = np.roll(a, int(round(u - x)), 1)
+    print("sunce na slici: visina", round(90 - y / h * 180, 1), "stepeni, najjace", L.max(), "sredina neba", a[:h // 2].mean((0, 1)))
+    a = np.minimum(a, 6.0); s = .75 / a[: h // 2].mean(); a = a * s; a = a.reshape(h // 2, 2, w // 2, 2, 3).mean((1, 3)); h, w = a.shape[:2]
+    m = a.max(2); e = np.ceil(np.log2(np.maximum(m, 1e-9))); r = np.zeros((h, w, 4), "u1"); r[..., :3] = np.clip(a / 2.0 ** e[..., None] * 256, 0, 255); r[..., 3] = np.clip(e + 128, 0, 255)
+    with open("svijet/nebo.hdr", "wb") as f: f.write(b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (h, w)); f.write(r.tobytes())
+    print("svijet/nebo.hdr", w, h)
+
+
+def scena(paket="kuca"):
+    import bpy
+    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f"alati/{paket}.blend")); s = bpy.context.scene; s.render.engine = "CYCLES"
+    p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices()
+    for d in p.devices: d.use = d.type == "OPTIX"
+    c = s.cycles; c.device = "GPU"; c.max_bounces = 8; c.diffuse_bounces = 6; c.glossy_bounces = 2; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6; c.use_adaptive_sampling = False
+    for o in bpy.data.objects:
+        if o.name.startswith("krilo_"): o.hide_render = True                      # ormari se peku otvoreni, da unutra ne bude mrak
+    for m in bpy.data.materials:
+        b = m.node_tree and m.node_tree.nodes.get("Principled BSDF")
+        if b: b.inputs["Emission Strength"].default_value = 0
+    W = bpy.data.worlds.new("w"); s.world = W; W.use_nodes = True; N, L = W.node_tree.nodes, W.node_tree.links; bg = next(n for n in N if n.type == "BACKGROUND"); t = N.new("ShaderNodeTexEnvironment"); t.image = bpy.data.images.load(os.path.abspath("svijet/nebo.hdr")); L.new(t.outputs[0], bg.inputs[0])
+    C = lambda x, y, z: (x, -z, y)
+    from mathutils import Vector
+    sd = bpy.data.lights.new("sunce", "SUN"); sd.energy = 4.2; sd.color = (1, .97, .90); sd.angle = .009; so = bpy.data.objects.new("sunce", sd); s.collection.objects.link(so); so.rotation_euler = Vector(C(*SUNCE)).to_track_quat("Z", "Y").to_euler()
+    LS = {}; moje = set(PAKETI[paket])
+    for n, (x, y, z, w) in {**{k: v for k, v in LAMPE.items() if k in moje}, **({"nocna": (10.37, .80, .22, 11)} if paket == "kuca" else {}), **{f"{k}+{i}": v for k, L_ in JOS.items() if k in moje for i, v in enumerate(L_)}}.items():
+        l = bpy.data.lights.new("l_" + n, "POINT"); l.energy = w; l.color = (1, .84, .62) if n != "nocna" else (1, .66, .34); l.color = (1, 1, 1); l.shadow_soft_size = .08; o = bpy.data.objects.new("l_" + n, l); s.collection.objects.link(o); o.location = C(x, y, z); LS[n] = o
+    sys.path.insert(0, "svijet"); from mjesta import PAKET, PROZORI                     # prozori kao vrata za svjetlo neba: manje suma
+    for n, (osa, na, a, b, dno, vrh, soba) in {**PROZORI, "k": ("z", 11.6, 16.0, 16.6, 1.1, 1.65, "koliba")}.items():
+        if PAKET.get(soba) != paket: continue
+        l = bpy.data.lights.new("p", "AREA"); l.shape = "RECTANGLE"; l.size = b - a; l.size_y = vrh - dno; l.cycles.is_portal = True; o = bpy.data.objects.new("p", l); s.collection.objects.link(o); van = 1 if na > 1 and osa == "z" or osa == "x" and paket == "kuca" and na > 1 else -1; q = na + van * .20 * (soba != "koliba"); o.location = C((a + b) / 2, (dno + vrh) / 2, q) if osa == "z" else C(q, (dno + vrh) / 2, (a + b) / 2)
+        o.rotation_euler = Vector(C(0, 0, van) if osa == "z" else C(van, 0, 0)).to_track_quat("Z", "Y").to_euler()
+
+    def vrsta(v, soba=None):
+        bg.inputs[1].default_value = 1 if v in ("nebo", "dan") else 0; so.hide_render = v not in ("sunce", "dan")
+        for n, o in LS.items(): o.hide_render = not (v == "nocna" and n == "nocna" or v == "lampa" and n == soba or v == "jos" and n.startswith(f"{soba}+") or v == "sve" and n != "nocna")
+    return bpy, s, vrsta, C, Vector
+
+
+POGLED = {"dnevna1": ((5.3, 1.7, 4.9), (1.2, .9, 1.4), 75), "dnevna2": ((.4, 1.7, .9), (4.6, .8, 3.9), 80), "kuhinja": ((3.6, 1.6, 3.2), (1.6, .9, 0), 65), "hodnik": ((6.9, 1.6, 2.5), (6.6, 1.0, 5.2), 80), "kupatilo": ((7.7, 1.75, 2.15), (6.4, .7, .4), 80), "spavaca1": ((8.4, 1.8, 4.3), (11.4, .5, 1.0), 75), "spavaca2": ((12.3, 1.8, 2.6), (8.6, .7, 2.9), 80),
+           "koliba": ((18.5, 1.7, 11.3), (16.3, .8, 8.9), 80), "koliba2": ((15.8, 1.6, 8.9), (18.2, .9, 10.8), 80), "dvoriste1": ((9, 1.7, 15.5), (7, 1.4, 5), 65), "dvoriste2": ((3, 1.7, 8), (16, 1.0, 10.5), 65), "dvoriste3": ((14.4, 1.6, 7.0), (3, 1.2, 11), 70)}
+POGLED2 = {"bolnica": {"soba1": ((34.9, 1.7, 3.2), (31.4, .8, .4), 78), "soba2": ((30.4, 1.7, .6), (34.4, 1.0, 3.2), 80), "ord1": ((35.7, 1.7, 3.2), (38.4, .8, .6), 80), "ord2": ((39.0, 1.75, .4), (35.9, .9, 2.6), 80), "bhod1": ((30.3, 1.65, 5.3), (41, 1.1, 4.5), 75), "bhod2": ((41.4, 1.7, 4.0), (33, 1.0, 4.9), 75), "balkon1": ((29.5, 1.7, 3.3), (28.3, 1.0, -1.0), 80), "balkon2": ((28.45, 1.7, .25), (29.5, 1.0, 3.2), 80), "dvor1": ((33.5, 1.7, 13.5), (39, 1.9, 6), 70), "dvor2": ((44.5, 1.7, 9.5), (34, 1.7, 8.0), 70)},
+           "baka": {"bak1": ((94.4, 1.7, 4.0), (90.8, .9, .8), 80), "bak2": ((90.4, 1.7, .9), (94.2, .8, 3.4), 80), "bak3": ((90.9, 1.6, 4.0), (94.2, .8, .3), 75), "ispred1": ((90.6, 1.6, 11.8), (92.4, 1.5, 4.6), 65), "ispred2": ((97.5, 1.7, 9.5), (91.0, 1.2, 5.0), 65), "ispred3": ((93.8, 1.6, 5.4), (92.5, 1.0, 16), 70)},
+           "prodavnica": {"prod1": ((57.4, 1.75, 5.4), (51.5, 1.0, 1.0), 80), "prod2": ((50.9, 1.75, 4.6), (57.2, 1.0, 2.6), 78), "prod3": ((54.6, 1.7, 1.2), (56.8, 1.0, 4.2), 78), "prod4": ((54.6, 1.6, 4.4), (51.8, .7, 5.8), 70), "ispred1": ((52.0, 1.7, 14.5), (54.6, 1.8, 6), 68), "ispred2": ((61.5, 1.7, 10.5), (54, 1.6, 6.8), 68)}}
+
+
+def slike(mapa, paket="kuca"):
+    bpy, s, vrsta, C, Vector = scena(paket); os.makedirs(mapa, exist_ok=True); s.cycles.samples = 40; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 640, 360; s.view_settings.view_transform = "AgX"
+    cd = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cd); s.collection.objects.link(co); s.camera = co; cd.clip_start = .02
+    for n, (p, t, f) in (POGLED if paket == "kuca" else POGLED2[paket]).items():
+        t0 = time.time(); vrsta("dan"); [setattr(q, "hide_render", q.name in SAKRIJ.get({"soba": "bol_soba", "ord1": "bol_soba", "ord2": "bol_soba", "balk": "balkon", "dvor": "bol_vani"}.get(n[:4]), ())) for q in bpy.data.objects if q.type == "MESH" and q.name.startswith("bol_")]; vn = "dvo" in n or "ispred" in n or "balkon" in n; s.view_settings.exposure = -.6 if vn else 1.0; co.location = C(*p); co.rotation_euler = (Vector(C(*t)) - Vector(C(*p))).to_track_quat("-Z", "Y").to_euler(); cd.angle = math.radians(f)
+        s.render.filepath = os.path.abspath(f"{mapa}/{n}.png"); bpy.ops.render.render(write_still=True); print(n, round(time.time() - t0, 1), "s", flush=True)
+
+
+TMP = "alati/skinuto/svjetlo"
+
+
+def peci(spp, sobe):
+    os.makedirs(TMP, exist_ok=True); [os.remove(f"{TMP}/{q}") for q in os.listdir(TMP) if q.endswith(".npy")]; sobe = sobe or list(VEL)
+    for p, L in PAKETI.items():
+        if set(L) & set(sobe): peci_paket(spp, p, [n for n in L if n in sobe])
+    cisti(None, sobe)
+
+
+def auto_slike(mapa):                       # auto sam, na dnevnom svjetlu
+    import bpy
+    PAKETI["auto"] = (); GLB["auto"] = (); from mathutils import Matrix; from mjesta import AUTO; bpy, s, vrsta, C, Vector = scena("auto"); os.makedirs(mapa, exist_ok=True); s.cycles.samples = 48; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 640, 360; s.view_settings.view_transform = "AgX"
+    v = bpy.data.objects["auto_volan"]; c = AUTO["volan"]; v.location = C(*c["c"]); v.rotation_euler = (c["nagib"], 0, 0); cd = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cd); s.collection.objects.link(co); s.camera = co; cd.clip_start = .02; vrsta("dan")
+    for n, p, t, f, e, ot in (("1", (3.6, 1.5, 4.6), (0, .6, .2), 40, -.6, 0), ("2", (4.4, 1.4, -3.6), (0, .6, -.2), 40, -.6, 0), ("3", (5.6, .9, 0), (0, .75, 0), 45, -.6, 0), ("4", (3.2, 1.7, 1.4), (0, .7, -.2), 55, -.4, 1), ("5", (0, 1.22, -.95), (.1, .95, 1.5), 75, .6, 0), ("6", (.55, 1.25, .75), (-.1, .85, -1.0), 85, .8, 0), ("7", (0, 1.7, 6.2), (0, .6, 0), 32, -.6, 0), ("8", (0, 1.4, -6), (0, .7, 0), 32, -.6, 0), ("9", (-14, 5, 18), (2, 0, -4), 60, -.6, 0)):
+        for g, k in (("pl", -1.05), ("zl", -1.0)): bpy.data.objects["vrata_" + g].rotation_euler = (0, 0, k * ot)
+        s.view_settings.exposure = e; co.location = C(*p); co.rotation_euler = (Vector(C(*t)) - Vector(C(*p))).to_track_quat("-Z", "Y").to_euler(); cd.angle = math.radians(f); s.render.filepath = os.path.abspath(f"{mapa}/{n}.png"); bpy.ops.render.render(write_still=True)
+
+
+def peci_paket(spp, paket, sobe):
+    bpy, s, vrsta, C, Vector = scena(paket); s.cycles.use_denoising = False; os.makedirs(TMP, exist_ok=True); s.render.bake.margin = 8; s.render.bake.margin_type = "EXTEND"
+    for n in sobe:
+        for q in bpy.data.objects: q.hide_render = q.name in SAKRIJ.get(n, ()) or q.name.startswith("krilo_") if q.type == "MESH" else q.hide_render
+        o = bpy.data.objects[n]; v = VEL[n]; o.data.uv_layers.active = o.data.uv_layers["SVJETLO"]; im = bpy.data.images.new("b_" + n, v, v, alpha=True, float_buffer=True); im.colorspace_settings.name = "Non-Color"
+        for sl in [q for q in o.material_slots if q.material]: t = sl.material.node_tree.nodes; q = t.get("PECI") or t.new("ShaderNodeTexImage"); q.name = "PECI"; q.image = im; t.active = q; [setattr(k, "select", k == q) for k in t]
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+        for vr in ["nebo", "sunce", "lampa"][:2 if n in DALEKO else 3] + (["jos"] if n in JOS else []) + (["nocna"] if n == "spavaca" else []):
+            t0 = time.time(); vrsta(vr, n); im.pixels.foreach_set(np.zeros(v * v * 4, "f4")); s.cycles.samples = spp * (2 if vr == "nebo" and not n.endswith("vani") and n not in DALEKO else 1)
+            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"} if vr in ("nebo", "jos") else {"INDIRECT"}, use_clear=True, margin=8); a = np.empty(v * v * 4, "f4"); im.pixels.foreach_get(a); a = a.reshape(v, v, 4)[:, :, :3]; ld = f"{TMP}/{n}-lampa.npy"; np.save(ld if vr == "jos" else f"{TMP}/{n}-{vr}.npy", (a + np.load(ld) if vr == "jos" else a).astype("f2")); print("peceno", n, vr, round(time.time() - t0, 1), "s", flush=True)
+        bpy.data.images.remove(im)
+
+
+def pokrivenost(v_od):
+    """Koji dio slike svjetla stvarno pripada nekoj povrsini (iz UV rasporeda u glb)."""
+    import struct
+    from PIL import Image, ImageDraw
+    M = {}
+    for f in [f for p, L in PAKETI.items() if set(L) & set(v_od) for f in GLB[p]]:
+        d = open(f, "rb").read(); n = struct.unpack("<I", d[12:16])[0]; J = json.loads(d[20:20 + n]); B = d[28 + n:]
+
+        def niz(i):
+            a = J["accessors"][i]; w = J["bufferViews"][a["bufferView"]]; t = {5126: "f4", 5125: "u4", 5123: "u2", 5121: "u1"}[a["componentType"]]; k = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}[a["type"]]; return np.frombuffer(B, t, a["count"] * k, w.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, k)
+        for no in J["nodes"]:
+            if "mesh" not in no or no.get("name") not in v_od: continue
+            v = v_od[no["name"]]; im = M.setdefault(no["name"], Image.new("L", (v, v))); D = ImageDraw.Draw(im)
+            for p in J["meshes"][no["mesh"]]["primitives"]:
+                if "TEXCOORD_1" not in p["attributes"]: continue
+                u = niz(p["attributes"]["TEXCOORD_1"]).astype("f8") * v - .5; q = niz(p["indices"]).ravel() if "indices" in p else np.arange(len(u))
+                for t in u[q].reshape(-1, 3, 2): D.polygon([tuple(x) for x in t], fill=255)
+    return {k: np.asarray(x) > 0 for k, x in M.items()}
+
+
+def popuni(a, m):                           # prazno izmedju povrsina popuni glatko, od najblizih povrsina
+    P = [(a * m[..., None], m.astype("f4"))]
+    while P[-1][0].shape[0] > 4: x, w = P[-1]; k = x.shape[0] // 2; S = w.reshape(k, 2, k, 2).sum((1, 3)); P.append((x.reshape(k, 2, k, 2, 3).sum((1, 3)) / np.maximum(S, 1)[..., None], np.minimum(S, 1)))
+    o = P[-1][0]
+    for x, w in P[-2::-1]: o = np.where(w[..., None] > 0, x, np.repeat(np.repeat(o, 2, 0), 2, 1))
+    return o
+
+
+def savovi(a, m, r=2.5, dalje=7):
+    """Na ivici svake povrsine svjetlo je nepouzdano, pa se na zidu vide tanke pukotine: ivica se uzme od susjeda malo dublje."""
+    from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
+    d = edt(m); dob = d > r; k, (y, x) = edt(~dob, return_indices=True); z = (d <= r) & (k > 0) & (k < dalje); o = a.copy(); o[z] = a[y[z], x[z]]
+    w = (z | dob).astype("f4"); W = gaussian_filter(w, 1.6) + 1e-6; gl = np.stack([gaussian_filter(o[..., i] * w, 1.6) / W for i in range(3)], -1); q = z & m; o[q] = gl[q]; return o
+
+
+def spojevi():
+    """Popravlja ivice u vec sacuvanim slikama svjetla, bez ponovnog pecenja."""
+    from PIL import Image
+    SK = json.load(open(f"{OUT}/svjetlo.json")); MK = pokrivenost({k: x["vel"] for k, x in SK.items() if isinstance(x, dict)})
+    for n, x in SK.items():
+        for vr in x["slike"] if isinstance(x, dict) and n != "teren" else []:
+            p = f"{OUT}/{n}-{vr}.jpg"; a = np.asarray(Image.open(p).convert("RGB")).astype("f4"); o = savovi(a, MK[n]); Image.fromarray(np.clip(o + .5, 0, 255).astype("u1")).save(p, quality=96, subsampling=0); print("spojevi", n, vr, "promjena", round(float(np.abs(o - a)[MK[n]].mean()), 2), flush=True)
+
+
+def cisti(bpy=None, sobe=()):
+    """Skida zrnce sa ispecenog svjetla i zapisuje male slike za pogon."""
+    if not bpy: import bpy
+    from PIL import Image
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; g = bpy.data.node_groups.new("k", "CompositorNodeTree"); s.compositing_node_group = g; g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    I = g.nodes.new("CompositorNodeImage"); D = g.nodes.new("CompositorNodeDenoise"); O = g.nodes.new("NodeGroupOutput"); g.links.new(I.outputs[0], D.inputs[0]); g.links.new(D.outputs[0], O.inputs[0]); D.inputs["HDR"].default_value = True
+    s.render.engine = "BLENDER_WORKBENCH"; s.render.use_compositing = True; c = bpy.data.objects.new("c", bpy.data.cameras.new("c")); s.collection.objects.link(c); s.camera = c; s.view_settings.view_transform = "Raw"; s.render.image_settings.file_format = "OPEN_EXR"; s.render.image_settings.color_depth = "16"; s.render.filepath = os.path.abspath(TMP + "/cisto.exr")
+    f = f"{OUT}/svjetlo.json"; SK = json.load(open(f)) if os.path.exists(f) else {}; SK["_sunce"] = SUNCE.round(4).tolist()
+    from mjesta import SOBE
+    MK = pokrivenost({k: v for k, v in VEL.items() if not sobe or k in sobe})
+    for q in sorted(os.listdir(TMP)):
+        if not q.endswith(".npy") or sobe and q.split("-")[0] not in sobe: continue
+        n, vr = q[:-4].split("-"); a = np.load(f"{TMP}/{q}").astype("f4"); v = a.shape[0]; mk = MK[n][::-1]; a = popuni(a, mk) if n not in DALEKO else a; im = bpy.data.images.new("u", v, v, alpha=True, float_buffer=True); im.colorspace_settings.name = "Non-Color"; k = np.ones((v, v, 4), "f4"); k[..., :3] = a; im.pixels.foreach_set(k.ravel()); im.update(); I.image = im
+        s.render.resolution_x = s.render.resolution_y = v; bpy.ops.render.render(write_still=True); b = bpy.data.images.load(s.render.filepath); b.colorspace_settings.name = "Non-Color"; o = np.empty(v * v * 4, "f4"); b.pixels.foreach_get(o); bpy.data.images.remove(b); bpy.data.images.remove(im)
+        o = np.maximum(o.reshape(v, v, 4)[::-1, :, :3], 0); j = float(np.percentile(o, 99.7)) * 1.15 + 1e-6; d = SK.setdefault(n, dict(vel=v, slike={})); d["vel"] = v; d["slike"][vr] = round(j, 5)
+        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = savovi(sl, MK[n]) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
+    json.dump(SK, open(f, "w"))
+
+
+if __name__ == "__main__":
+    k = sys.argv[1] if len(sys.argv) > 1 else "slike"
+    if k == "nebo": nebo()
+    elif k == "slike": slike(sys.argv[2] if len(sys.argv) > 2 else "out/kuca", sys.argv[3] if len(sys.argv) > 3 else "kuca")
+    elif k == "auto": auto_slike(sys.argv[2])
+    elif k == "cisti": cisti()
+    elif k == "spojevi": spojevi()
+    else: peci(int(sys.argv[2]) if len(sys.argv) > 2 else 128, sys.argv[3:])

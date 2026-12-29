@@ -1,0 +1,16 @@
+{
+ "name": "zivot",
+ "private": true,
+ "version": "0.1.0",
+ "dependencies": {
+  "three": "0.183.2"
+ },
+ "devDependencies": {
+  "playwright": "1.63.0"
+ },
+ "type": "module",
+ "description": "Zivot: 3D igra o odrastanju, skoli i prvom poslu",
+ "scripts": {
+  "proba": "node js/stanje.proba.mjs"
+ }
+}
