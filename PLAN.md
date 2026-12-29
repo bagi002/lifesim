@@ -1,24 +1,50 @@
 # Plan
 
-Tok igre: **srednja škola u selu → izbor fakulteta → iznajmljeni stan u gradu → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
+Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-## 1. Selo i srednja škola (počinje na 2. godini)
+> **Stanje 29.12.2026:** rad je zastao ovdje. Odlučeno je da priča kreće ljeto pred fakultet i da je grad glavni posao, ali ništa od toga još nije napravljeno. Igra i dalje počinje u 2. godini srednje škole.
+> **Prvo kad se nastavi:** grad (dio 2), pa onda novi početak (dio 1).
 
-- [x] Izbor muško ili žensko, ime i smjer, običan dan, ocjene, džeparac, razgovori.
-- [ ] Kraj godine: prosjek, godišnji odmor, 3. i 4. godina.
-- [ ] Predmeti umjesto jednog „znanja": svaki smjer ima svoja tri glavna.
-- [ ] Društvo iz razreda: drug i drugarica sa kojima se uči i izlazi.
-- [ ] Ljetni posao kod komšije i subotom u prodavnici.
-- [ ] Prijemni: priprema, dan prijemnog i spisak ko je prošao.
+## 1. Početak: ljeto pred fakultet
 
-## 2. Fakultet i iznajmljeni stan
+Selo ostaje kakvo jeste. Koriste se postojeća kuća, dvorište, prodavnica i bakina kuća, bez novih prostora.
 
-- [ ] Selidba: soba kod gazdarice, cimer, garsonjera ili dom (`STANOVI` u `js/podaci.js`).
+- [x] Izbor muško ili žensko, ime, običan dan, novac, razgovori.
+- [ ] Početak se pomjera na ljeto: srednja škola je završena, nema časova, a drveće i svjetlo su ljetni.
+- [ ] Na početku se bira koja je srednja škola završena, jer od nje zavisi koji je fakultet lakši.
+- [ ] Izbor fakulteta kroz razgovore sa roditeljima, bakom i komšijama, pa prijava, priprema i prijemni.
+- [ ] Ljetni posao kod komšije ili u prodavnici, da se uštedi za selidbu.
+- [ ] Izbor smještaja, pakovanje i odlazak autobusom.
+
+## 2. Grad (glavni posao)
+
+Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. Spisak ispod je prijedlog i može da se mijenja.
+
+Prostori, redom kojim bi se pravili:
+
+- [ ] Iznajmljeni stan: soba sa krevetom i radnim stolom, mala kuhinja, kupatilo, ulaz.
+- [ ] Ulica pred zgradom: zgrade, trotoar, pješački prelaz, autobusko stajalište, drvored, rasvjeta, izlozi.
+- [ ] Fakultet: ulaz, hodnik sa oglasnom tablom, učionica.
+- [ ] Kafić, u kom može i da se radi.
+- [ ] Park sa klupama.
+- [ ] Gradska prodavnica, od postojeće.
+- [ ] Menza, soba u domu i drugi stanovi iz `STANOVI` u `js/podaci.js`.
+
+Život u gradu:
+
+- [ ] Selidba: soba kod gazdarice, cimer, garsonjera ili dom.
 - [ ] Mjesečni novac: roditelji šalju onoliko koliko mogu, a kirija, hrana i računi idu odmah.
 - [ ] Ispiti po rokovima. Kako učiš tokom semestra važnije je od zadnje noći.
 - [ ] Posao uz studije: konobar, dostava, časovi. Donosi pare, a odnosi snagu i vrijeme.
+- [ ] Novi ljudi: cimer, gazdarica, kolege sa fakulteta.
 - [ ] Odlazak kući vikendom i pozivi roditelja.
-- [ ] Novi prostori: stan, učionica, menza, ulica u gradu.
+
+Gdje se šta upisuje kad se pravi novi prostor:
+
+1. `alati_izrade/mjesta.py`: sobe, vrata, prozori, mjesta za sjedenje, prepreke i zidovi. Slobodno je sve gdje je x veće od 105. Zatim `python3 alati_izrade/mjesta.py`.
+2. `alati_izrade/novo.py`: model. Već postoje `ulica`, `zgrada`, `drvce`, `soba_`, `vrata_`, `prozor_` i `uvezi`. Grad ide u svoje pakete, da se učita samo ono što treba.
+3. `alati_izrade/svjetlo.py`: `VEL`, `PAKETI`, `GLB`, `LAMPE`, pa pečenje svjetla.
+4. `pogon/svijet.js` (`GLB`, `SLIKE`, `LAMPE`, `DNEVNO`), `js/mapa.js` (granice i ograde), `js/kamera.js` (daljina) i `js/osnova.json` (šta se učitava).
 
 ## 3. Posao i samostalan život
 
