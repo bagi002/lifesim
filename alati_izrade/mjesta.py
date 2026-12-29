@@ -4,6 +4,7 @@ Koriste ga ostale skripte u alati_izrade/ (gradnja u Blenderu) i pogon/ (slika, 
 Uglovi (ry) su u stepenima: 0 gleda ka dvoristu (+z), 90 ka desno (+x), 180 ka kuhinjskom zidu (-z), -90 ka lijevo (-x).
 """
 import math
+import grad_plan as GR
 VIS = 2.6
 SOBE = {                                    # x0, z0, x1, z1
     "dnevna": (0, 0, 5.6, 5.2), "hodnik": (5.72, 2.4, 8.0, 5.2), "kupatilo": (5.72, 0, 8.0, 2.28), "spavaca": (8.12, 0, 12.6, 5.2),
@@ -12,14 +13,15 @@ SOBE = {                                    # x0, z0, x1, z1
     "bol_soba": (30.0, 0, 35.2, 3.5), "ordinacija": (35.32, 0, 39.2, 3.5), "bol_hodnik": (30.0, 3.62, 42.0, 5.8), "balkon": (28.3, 0, 29.75, 3.5), "bol_ispred": (26, 6.05, 46, 17),
     "prodavnica": (50, 0, 58, 6.0), "prod_ispred": (46.5, 6.25, 63, 17), "auto": (69, 5, 73, 13),
     "baka_kuh": (90.0, 0, 94.8, 4.4), "baka_dvor": (82, 4.65, 104, 17),          # starija kuca na selu: kuhinja i dvoriste
+    "ulica": (GR.X0, GR.ZS, GR.X1, GR.ZJ),          # grad: raspored je u grad_plan.py
 }
 # Koji fajl nosi koju sobu. Ucita se samo ono sto treba.
 PAKET = {"dnevna": "kuca", "hodnik": "kuca", "kupatilo": "kuca", "spavaca": "kuca", "koliba": "kuca", "dvoriste": "kuca", "iza_kuce": "kuca", "bol_soba": "bolnica", "ordinacija": "bolnica", "bol_hodnik": "bolnica", "balkon": "bolnica", "bol_ispred": "bolnica",
-         "prodavnica": "prodavnica", "prod_ispred": "prodavnica", "auto": "auto", "baka_kuh": "baka", "baka_dvor": "baka"}
+         "prodavnica": "prodavnica", "prod_ispred": "prodavnica", "auto": "auto", "baka_kuh": "baka", "baka_dvor": "baka", "ulica": "grad"}
 # Mjesta pod nebom: dokle smije kamera (x0, z0, x1, z1). NIVO: visina tla ako nije 0.
-VANI = {"dvoriste": (-4.6, 5.7, 22.6, 17.0), "iza_kuce": (-4.4, -6.2, 16.0, -.55), "bol_ispred": (26.4, 6.4, 45.6, 16.6), "prod_ispred": (47.0, 6.6, 62.6, 16.6), "balkon": (25.6, -.6, 29.6, 4.1), "baka_dvor": (83, 5.0, 103, 16.6)}
+VANI = {"dvoriste": (-4.6, 5.7, 22.6, 17.0), "iza_kuce": (-4.4, -6.2, 16.0, -.55), "bol_ispred": (26.4, 6.4, 45.6, 16.6), "prod_ispred": (47.0, 6.6, 62.6, 16.6), "balkon": (25.6, -.6, 29.6, 4.1), "baka_dvor": (83, 5.0, 103, 16.6), "ulica": (GR.X0 + .4, GR.ZS + .3, GR.X1 - .4, GR.ZJ - .3)}
 NIVO = {"dvoriste": -.155, "iza_kuce": -.155}
-KA = {"dnevna": "hodnik", "spavaca": "hodnik", "kupatilo": "hodnik", "hodnik": "dvoriste", "dvoriste": "hodnik", "iza_kuce": "dvoriste", "koliba": "dvoriste", "bol_soba": "bol_hodnik", "ordinacija": "bol_hodnik", "bol_hodnik": "bol_ispred", "bol_ispred": "bol_hodnik", "balkon": "bol_soba", "prodavnica": "prod_ispred", "prod_ispred": "prodavnica", "baka_kuh": "baka_dvor", "baka_dvor": "baka_kuh"}      # kuda se izlazi ako ne pise
+KA = {"dnevna": "hodnik", "spavaca": "hodnik", "kupatilo": "hodnik", "hodnik": "dvoriste", "dvoriste": "hodnik", "iza_kuce": "dvoriste", "koliba": "dvoriste", "bol_soba": "bol_hodnik", "ordinacija": "bol_hodnik", "bol_hodnik": "bol_ispred", "bol_ispred": "bol_hodnik", "balkon": "bol_soba", "prodavnica": "prod_ispred", "prod_ispred": "prodavnica", "baka_kuh": "baka_dvor", "baka_dvor": "baka_kuh", "ulica": "ulica"}      # kuda se izlazi ako ne pise
 # Porodicni auto. Mjere su u mjestima auta: x ka lijevoj strani, z naprijed, sredina auta je (0, 0). ry: kuda gleda.
 AUTO = dict(d=4.30, s=1.76, v=1.54, pod=.27, sjediste=.31, volan=dict(c=(.37, .915, .455), nagib=-1.10, r=.180), sjedista={"vozac": (.37, .10), "suvozac": (-.37, .10), "pozadi_l": (.37, -.80), "pozadi_d": (-.37, -.80)},
             stoji={"auto": (71.0, 9.0, 0), "prod_ispred": (54.2, 10.05, -90), "bol_ispred": (35.6, 10.05, -90), "dvoriste": (9.6, 13.6, -90)})
@@ -32,6 +34,7 @@ SOBE_IMENA = {
     "balkon": ["balkon", "bolnički balkon", "balkon bolnice"], "bol_ispred": ["ispred bolnice", "parking bolnice", "dvorište bolnice", "napolju", "vani"],
     "prodavnica": ["prodavnica", "u prodavnici", "market", "samoposluga"], "prod_ispred": ["ispred prodavnice", "parking prodavnice", "ispred marketa", "napolju", "vani"], "auto": ["auto", "automobil", "u autu", "porodični auto"],
     "baka_kuh": ["bakina kuhinja", "bakina kuhinja", "kod bake", "kod bake", "kuhinja"], "baka_dvor": ["bakino dvorište", "bakino dvorište", "ispred bakine kuće", "ispred bakine kuće", "dvorište", "napolju", "vani"],
+    "ulica": ["ulica", "grad", "na ulici", "napolju", "vani"],
 }
 # ime: (zid, duz zida od, do, sarka na strani, otvara se ka, sobe)  zid: ('x', x) ili ('z', z)
 VRATA = {
@@ -200,6 +203,7 @@ MJESTA = {
     "sredina_baka_dvor": _s("baka_dvor", 93.2, 8.6, 0, 0, "sredina dvorišta", tip="stoji"),
     "baka_kapija": _s("baka_dvor", 93.85, 11.7, 0, 0, "kapija", "ograda", tip="stoji", ruke=.9),
 }
+MJESTA.update(GR.mjesta(_s))
 AUTO_IMENA = {"vozac": ["vozačko mjesto", "za volan", "za volanom", "vozač"], "suvozac": ["suvozačko mjesto", "mjesto suvozača", "suvozač", "naprijed u autu", "u autu", "auto"], "pozadi_l": ["zadnje sjedište", "pozadi u autu", "pozadi", "iza vozača"], "pozadi_d": ["pozadi desno", "iza suvozača"]}
 
 
@@ -237,6 +241,7 @@ PREPREKE = [
     (93.46, 0, 94.8, .70, .90), (94.40, .70, 94.8, 1.95, .45), (90.0, 0, 91.45, .76, 1.88), (91.05, 0, 93.12, .64, .92), (91.70, 2.22, 93.0, 3.02, .77), (91.78, 1.70, 92.24, 2.18, .9), (92.46, 1.70, 92.92, 2.18, .9), (91.78, 3.06, 92.24, 3.54, .9), (92.46, 3.06, 92.92, 3.54, .9), (90.0, 2.0, 90.80, 3.90, .82),
     (90.42, 4.65, 92.18, 5.2, .82), (89.52, 5.92, 89.68, 6.08, 2.6), (92.62, 5.92, 92.78, 6.08, 2.6), (95.22, 5.92, 95.38, 6.08, 2.6), (89.9, 5.75, 90.3, 6.2, .42), (92.0, 5.75, 92.4, 6.2, .42), (85.0, 8.2, 85.4, 8.6, 2), (102.0, 9.2, 102.4, 9.6, 2), (82, 12.4, 93.2, 12.6, .95), (94.5, 12.4, 104, 12.6, .95),
 ]
+PREPREKE += GR.prepreke()
 AUTO_PREPREKA = {so: (x - (AUTO["d"] if ry else AUTO["s"]) / 2, z - (AUTO["s"] if ry else AUTO["d"]) / 2, x + (AUTO["d"] if ry else AUTO["s"]) / 2, z + (AUTO["s"] if ry else AUTO["d"]) / 2, 1.45) for so, (x, z, ry) in AUTO["stoji"].items() if so != "auto"}      # vazi samo dok je auto tu
 # Vozilo hitne: gdje stoji (sredina, visina puta, ugao), i kud se u njega ulazi. Vrata su mu sa desne strane, ka dvoristu.
 HITNA = {"baka_dvor": dict(mj=(94.22, -.13, 14.92, -90), vrata=(94.0, 13.42), unutra=(94.0, 14.62))}
@@ -261,5 +266,5 @@ _zid("z", 8.5, .1, 15.5, 18.9); _zid("z", 11.6, .1, 15.5, 18.9); _zid("x", 15.5,
 
 if __name__ == "__main__":
     import json, os
-    json.dump(dict(sobe=SOBE, vrata=VRATA, prozori=PROZORI, mjesta=MJESTA, ormari=ORMARI, prepreke=PREPREKE, zidovi=ZIDOVI, vis=VIS, paket=PAKET, vani=VANI, nivo=NIVO, auto=AUTO), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../svijet/mjesta.json"), "w"), ensure_ascii=False)
+    json.dump(dict(sobe=SOBE, vrata=VRATA, prozori=PROZORI, mjesta=MJESTA, ormari=ORMARI, prepreke=PREPREKE, zidovi=ZIDOVI, vis=VIS, paket=PAKET, vani=VANI, nivo=NIVO, auto=AUTO, ograda=GR.ograda(), zgrade=GR.ZGRADE, lampe_ulice=[(x, GR.Z_LAMPA_S) for x in GR.LAMPE_S] + [(x, GR.Z_LAMPA_J) for x in GR.LAMPE_J]), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../svijet/mjesta.json"), "w"), ensure_ascii=False)
     print(len(MJESTA), "mjesta")

@@ -9,7 +9,7 @@ if len(KOJI) > 1:                           # svaki u svom programu, da se model
     import subprocess
     sys.exit(max(subprocess.call([sys.executable, __file__, k]) for k in KOJI))
 KOJI = KOJI[0]
-import os
+import os, re
 _d = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.join(_d, "kuca.py")
 exec(compile(open(__file__, encoding="utf-8").read().split("# ================= sobe =================")[0], __file__, "exec"))      # alat iz kuca.py: kutija, valjak, jastuk, zid, uvezi...
 from mjesta import AUTO, MJESTA, PAKET
@@ -406,14 +406,15 @@ def baka():
 
 
 # ================= auto =================
+def grad_u():
+    exec(compile(open(os.path.join(_d, "grad.py"), encoding="utf-8").read(), "grad.py", "exec"), globals()); return grad_()
+
+
 def auto_():
     exec(compile(open(os.path.join(_d, "auto.py"), encoding="utf-8").read(), "auto.py", "exec"), globals()); return napravi_auto()
 
 
 # ================= spajanje i zapis =================
-P_ = {"bolnica": bolnica, "prodavnica": prodavnica, "auto": auto_, "baka": baka}[KOJI](); PECE = P_["PECE"]; sat("sagradjeno")
-
-
 def spoji(L, ime, izvor=None):
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]
     if len(L) > 1: bpy.ops.object.join()
@@ -422,9 +423,12 @@ def spoji(L, ime, izvor=None):
     return o
 
 
+P_ = {"bolnica": bolnica, "prodavnica": prodavnica, "auto": auto_, "baka": baka, "grad": grad_u}[KOJI](); PECE = P_["PECE"]; sat("sagradjeno")
+
+
 if "staklo" in GRUPE: GRUPE[KOJI[:4] + "_staklo"] = GRUPE.pop("staklo")
 if "lisce" in GRUPE: GRUPE[KOJI[:4] + "_lisce"] = GRUPE.pop("lisce")
-OB = {k: spoji(L, k, POKRETNO.get(k)) for k, L in GRUPE.items()}; sat("spojeno")
+OB = {k: L[0] if len(L) == 1 and L[0].name == k else spoji(L, k, POKRETNO.get(k)) for k, L in GRUPE.items()}      # drvece dijeli istu mrezu, pa se ne spaja; sat("spojeno")
 for ime in PECE:
     o = OB[ime]; me = o.data
     while len(me.uv_layers) > 1: me.uv_layers.remove(me.uv_layers[-1])

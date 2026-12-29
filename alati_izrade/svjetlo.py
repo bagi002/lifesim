@@ -10,13 +10,22 @@ BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); os.chdir(
 import numpy as np
 SUNCE = np.array([.45, .62, .64]); SUNCE /= np.linalg.norm(SUNCE)      # nase koordinate, ka suncu
 VEL = {"dnevna": 2048, "spavaca": 2048, "hodnik": 1024, "kupatilo": 1024, "koliba": 1024, "vani": 2048, "teren": 1024,
-       "bol_soba": 2048, "ordinacija": 2048, "bol_hodnik": 2048, "balkon": 1024, "bol_vani": 2048, "bol_dolje": 1024, "prodavnica": 2048, "prod_vani": 2048, "baka_kuh": 2048, "baka_vani": 2048}
-PAKETI = {"kuca": ("dnevna", "spavaca", "hodnik", "kupatilo", "koliba", "vani", "teren"), "bolnica": ("bol_soba", "ordinacija", "bol_hodnik", "balkon", "bol_vani", "bol_dolje"), "prodavnica": ("prodavnica", "prod_vani"), "baka": ("baka_kuh", "baka_vani")}
-GLB = {"kuca": ("svijet/kuca.glb", "svijet/vani.glb"), "bolnica": ("svijet/bolnica.glb",), "prodavnica": ("svijet/prodavnica.glb",), "baka": ("svijet/baka.glb",)}
+       "bol_soba": 2048, "ordinacija": 2048, "bol_hodnik": 2048, "balkon": 1024, "bol_vani": 2048, "bol_dolje": 1024, "prodavnica": 2048, "prod_vani": 2048, "baka_kuh": 2048, "baka_vani": 2048,
+       "grad_tlo": 2048, "grad_sj": 2048, "grad_ju": 2048, "grad_izl_s": 1024, "grad_izl_j": 1024, "grad_dalj": 1024}
+PAKETI = {"kuca": ("dnevna", "spavaca", "hodnik", "kupatilo", "koliba", "vani", "teren"), "bolnica": ("bol_soba", "ordinacija", "bol_hodnik", "balkon", "bol_vani", "bol_dolje"), "prodavnica": ("prodavnica", "prod_vani"), "baka": ("baka_kuh", "baka_vani"),
+          "grad": ("grad_tlo", "grad_sj", "grad_ju", "grad_izl_s", "grad_izl_j", "grad_dalj")}
+GLB = {"kuca": ("svijet/kuca.glb", "svijet/vani.glb"), "bolnica": ("svijet/bolnica.glb",), "prodavnica": ("svijet/prodavnica.glb",), "baka": ("svijet/baka.glb",), "grad": ("svijet/grad.glb",)}
 SAKRIJ = {"bol_vani": ("bol_dolje", "bol_lisce2"), "bol_soba": ("bol_vani", "bol_lisce"), "ordinacija": ("bol_vani", "bol_lisce"), "balkon": ("bol_vani", "bol_lisce"), "bol_dolje": ("bol_vani", "bol_lisce")}      # bolnica: soba je na spratu, ulaz je u prizemlju
 DALEKO = ("teren", "bol_dolje")                # bez lampe
 LAMPE = {"dnevna": (2.8, 2.40, 2.7, 55), "hodnik": (6.86, 2.40, 3.8, 24), "kupatilo": (6.8, 2.40, 1.25, 28), "spavaca": (10.6, 2.40, 2.7, 46), "koliba": (17.2, 2.30, 10.1, 13), "vani": (6.05, 2.0, 5.75, 16), "bol_soba": (32.6, 2.42, 1.9, 60), "ordinacija": (37.1, 2.42, 1.75, 58), "bol_hodnik": (35.2, 2.42, 4.7, 52), "balkon": (29.35, 2.2, 1.0, 9), "bol_vani": (38.7, 2.35, 7.2, 40), "baka_kuh": (92.35, 2.05, 2.62, 42), "baka_vani": (93.85, 2.35, 5.6, 14), "prodavnica": (53.6, 2.70, 3.3, 92), "prod_vani": (55.1, 2.45, 6.9, 34)}
 JOS = {"bol_hodnik": [(31.4, 2.42, 4.7, 46), (38.4, 2.42, 4.7, 46), (41.0, 2.42, 4.7, 30)], "prodavnica": [(51.4, 2.70, 1.7, 55), (51.4, 2.70, 4.6, 50), (56.6, 2.70, 1.6, 55), (57.0, 2.70, 4.6, 50)], "bol_vani": [(31.6, 4.4, 8.6, 160)], "prod_vani": [(60.3, 4.4, 8.6, 160), (51.6, 2.45, 6.9, 26)]}      # ostale lampe u istoj sobi: ispecene cijele
+import grad_plan as GR
+# ulica: ulicne lampe i svjetla u izlozima su ispecena cijela, i ista su za sve dijelove ulice
+_U = [(x, 4.25, GR.Z_LAMPA_S - .0, 150) for x in GR.LAMPE_S] + [(x, 4.25, GR.Z_LAMPA_J, 150) for x in GR.LAMPE_J]
+for _n, (_st, _a, _b, _h, _v, _u, _t) in GR.ZGRADE.items():
+    _z = (GR.ZS if _n != "fakultet1" else 4.25) if _st == "s" else GR.ZJ; _s = -1 if _st == "s" else 1; _U += [(_u, 2.45, _z + _s * .95, 16)] + ([(_x, 2.72, _z + _s * .55, 22) for _x in {"kafic": (149, 151, 154.2, 156.2), "market": (218.6, 220.2, 222.4, 227.6), "poslovna": (131.6, 134, 140, 142.4), "namestaj": (145.6, 148, 152, 154.4), "moda": (157.6, 160), "tehnika": (167.6, 170.2)}.get(_n, ())])
+_U += [(174, 3.4, -5.6, 60)]
+for _n in PAKETI["grad"]: JOS[_n] = _U
 OUT = "svijet/svjetlo"; os.makedirs(OUT, exist_ok=True)
 
 
@@ -65,14 +74,18 @@ POGLED = {"dnevna1": ((5.3, 1.7, 4.9), (1.2, .9, 1.4), 75), "dnevna2": ((.4, 1.7
            "koliba": ((18.5, 1.7, 11.3), (16.3, .8, 8.9), 80), "koliba2": ((15.8, 1.6, 8.9), (18.2, .9, 10.8), 80), "dvoriste1": ((9, 1.7, 15.5), (7, 1.4, 5), 65), "dvoriste2": ((3, 1.7, 8), (16, 1.0, 10.5), 65), "dvoriste3": ((14.4, 1.6, 7.0), (3, 1.2, 11), 70)}
 POGLED2 = {"bolnica": {"soba1": ((34.9, 1.7, 3.2), (31.4, .8, .4), 78), "soba2": ((30.4, 1.7, .6), (34.4, 1.0, 3.2), 80), "ord1": ((35.7, 1.7, 3.2), (38.4, .8, .6), 80), "ord2": ((39.0, 1.75, .4), (35.9, .9, 2.6), 80), "bhod1": ((30.3, 1.65, 5.3), (41, 1.1, 4.5), 75), "bhod2": ((41.4, 1.7, 4.0), (33, 1.0, 4.9), 75), "balkon1": ((29.5, 1.7, 3.3), (28.3, 1.0, -1.0), 80), "balkon2": ((28.45, 1.7, .25), (29.5, 1.0, 3.2), 80), "dvor1": ((33.5, 1.7, 13.5), (39, 1.9, 6), 70), "dvor2": ((44.5, 1.7, 9.5), (34, 1.7, 8.0), 70)},
            "baka": {"bak1": ((94.4, 1.7, 4.0), (90.8, .9, .8), 80), "bak2": ((90.4, 1.7, .9), (94.2, .8, 3.4), 80), "bak3": ((90.9, 1.6, 4.0), (94.2, .8, .3), 75), "ispred1": ((90.6, 1.6, 11.8), (92.4, 1.5, 4.6), 65), "ispred2": ((97.5, 1.7, 9.5), (91.0, 1.2, 5.0), 65), "ispred3": ((93.8, 1.6, 5.4), (92.5, 1.0, 16), 70)},
+           "grad": {"ispred_z1": ((133, 1.7, 12.5), (160, 3.2, 8), 70), "ispred_i1": ((243, 1.7, 13), (205, 3.0, 12), 70), "ispred_kafic": ((152, 1.7, 15.5), (152.6, 2.2, 6), 72), "ispred_banka": ((166, 1.7, 17.5), (165, 4.0, 6), 72), "ispred_fak1": ((180, 1.7, 17.5), (188.5, 4.2, 5), 75), "ispred_dom": ((206, 1.7, 17.5), (212, 5, 6), 75), "ispred_market": ((226, 1.7, 14.5), (222, 2.2, 6), 72), "ispred_zb": ((233, 1.7, 17.5), (238.5, 6, 6), 78), "ispred_poslovna": ((142, 1.7, 8.0), (136.5, 5, 22), 75), "ispred_radnje": ((166, 1.7, 9.0), (155, 3.0, 22), 75), "ispred_park": ((177, 1.7, 9), (182, 2.4, 24), 72), "ispred_fak2": ((206, 1.7, 8), (209, 4.5, 22), 78), "ispred_zc": ((221, 1.7, 8.0), (227, 5, 22), 78), "ispred_grad": ((235, 1.7, 9.5), (240, 3.5, 24), 72), "ispred_prolaz": ((174.2, 1.7, 8.5), (173.8, 2.4, -7), 65), "ispred_stajaliste": ((137.6, 1.7, 12), (134, 1.3, 8), 65), "ispred_a1": ((146.2, 2.1, 13.6), (166, 3.4, 5.5), 72), "ispred_a2": ((200.6, 2.0, 13.4), (184, 4.0, 5.5), 74), "ispred_a3": ((214.5, 2.0, 12.6), (236, 4.2, 6.5), 74), "ispred_a4": ((179, 2.0, 11.2), (153, 3.6, 22.5), 74)},
            "prodavnica": {"prod1": ((57.4, 1.75, 5.4), (51.5, 1.0, 1.0), 80), "prod2": ((50.9, 1.75, 4.6), (57.2, 1.0, 2.6), 78), "prod3": ((54.6, 1.7, 1.2), (56.8, 1.0, 4.2), 78), "prod4": ((54.6, 1.6, 4.4), (51.8, .7, 5.8), 70), "ispred1": ((52.0, 1.7, 14.5), (54.6, 1.8, 6), 68), "ispred2": ((61.5, 1.7, 10.5), (54, 1.6, 6.8), 68)}}
 
 
 def slike(mapa, paket="kuca"):
     bpy, s, vrsta, C, Vector = scena(paket); os.makedirs(mapa, exist_ok=True); s.cycles.samples = 40; s.cycles.use_denoising = True; s.render.resolution_x, s.render.resolution_y = 640, 360; s.view_settings.view_transform = "AgX"
     cd = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cd); s.collection.objects.link(co); s.camera = co; cd.clip_start = .02
+    if paket == "grad": s.cycles.samples = 24
+    if os.environ.get("VELIKO"): s.cycles.samples = 64; s.render.resolution_x, s.render.resolution_y = 1280, 720
     for n, (p, t, f) in (POGLED if paket == "kuca" else POGLED2[paket]).items():
-        t0 = time.time(); vrsta("dan"); [setattr(q, "hide_render", q.name in SAKRIJ.get({"soba": "bol_soba", "ord1": "bol_soba", "ord2": "bol_soba", "balk": "balkon", "dvor": "bol_vani"}.get(n[:4]), ())) for q in bpy.data.objects if q.type == "MESH" and q.name.startswith("bol_")]; vn = "dvo" in n or "ispred" in n or "balkon" in n; s.view_settings.exposure = -.6 if vn else 1.0; co.location = C(*p); co.rotation_euler = (Vector(C(*t)) - Vector(C(*p))).to_track_quat("-Z", "Y").to_euler(); cd.angle = math.radians(f)
+        if len(sys.argv) > 4 and not any(k in n for k in sys.argv[4:]): continue
+        t0 = time.time(); vrsta("dan"); [setattr(q, "hide_render", q.name in SAKRIJ.get({"soba": "bol_soba", "ord1": "bol_soba", "ord2": "bol_soba", "balk": "balkon", "dvor": "bol_vani"}.get(n[:4]), ())) for q in bpy.data.objects if q.type == "MESH" and q.name.startswith("bol_")]; vn = "dvo" in n or "ispred" in n or "balkon" in n; s.view_settings.exposure = float(os.environ.get("EKSP", -.6)) if vn else 1.0; co.location = C(*p); co.rotation_euler = (Vector(C(*t)) - Vector(C(*p))).to_track_quat("-Z", "Y").to_euler(); cd.angle = math.radians(f)
         s.render.filepath = os.path.abspath(f"{mapa}/{n}.png"); bpy.ops.render.render(write_still=True); print(n, round(time.time() - t0, 1), "s", flush=True)
 
 
@@ -98,11 +111,12 @@ def auto_slike(mapa):                       # auto sam, na dnevnom svjetlu
 def peci_paket(spp, paket, sobe):
     bpy, s, vrsta, C, Vector = scena(paket); s.cycles.use_denoising = False; os.makedirs(TMP, exist_ok=True); s.render.bake.margin = 8; s.render.bake.margin_type = "EXTEND"
     for n in sobe:
+        if n not in LAMPE and n in JOS: v = VEL[n]; np.save(f"{TMP}/{n}-lampa.npy", np.zeros((v, v, 3), "f2"))      # nema glavne lampe, samo ulicne
         for q in bpy.data.objects: q.hide_render = q.name in SAKRIJ.get(n, ()) or q.name.startswith("krilo_") if q.type == "MESH" else q.hide_render
         o = bpy.data.objects[n]; v = VEL[n]; o.data.uv_layers.active = o.data.uv_layers["SVJETLO"]; im = bpy.data.images.new("b_" + n, v, v, alpha=True, float_buffer=True); im.colorspace_settings.name = "Non-Color"
         for sl in [q for q in o.material_slots if q.material]: t = sl.material.node_tree.nodes; q = t.get("PECI") or t.new("ShaderNodeTexImage"); q.name = "PECI"; q.image = im; t.active = q; [setattr(k, "select", k == q) for k in t]
         bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-        for vr in ["nebo", "sunce", "lampa"][:2 if n in DALEKO else 3] + (["jos"] if n in JOS else []) + (["nocna"] if n == "spavaca" else []):
+        for vr in ["nebo", "sunce", "lampa"][:2 if n in DALEKO or n not in LAMPE else 3] + (["jos"] if n in JOS else []) + (["nocna"] if n == "spavaca" else []):
             t0 = time.time(); vrsta(vr, n); im.pixels.foreach_set(np.zeros(v * v * 4, "f4")); s.cycles.samples = spp * (2 if vr == "nebo" and not n.endswith("vani") and n not in DALEKO else 1)
             bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"} if vr in ("nebo", "jos") else {"INDIRECT"}, use_clear=True, margin=8); a = np.empty(v * v * 4, "f4"); im.pixels.foreach_get(a); a = a.reshape(v, v, 4)[:, :, :3]; ld = f"{TMP}/{n}-lampa.npy"; np.save(ld if vr == "jos" else f"{TMP}/{n}-{vr}.npy", (a + np.load(ld) if vr == "jos" else a).astype("f2")); print("peceno", n, vr, round(time.time() - t0, 1), "s", flush=True)
         bpy.data.images.remove(im)

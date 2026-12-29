@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 29.12.2026:** odlučeno je da priča kreće ljeto pred fakultet i da je grad glavni posao. Igra za sada još počinje u 2. godini srednje škole.
+> **Stanje 29.12.2026 u 18:20:** rad je zaustavljen dok korisnik ne javi da se nastavi. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -12,7 +12,7 @@ Selo ostaje kakvo jeste. Koriste se postojeća kuća, dvorište, prodavnica i ba
 - [x] Izbor muško ili žensko, ime, običan dan, novac, razgovori.
 - [ ] Početak se pomjera na ljeto: srednja škola je završena, nema časova, a drveće i svjetlo su ljetni.
 - [ ] Na početku se bira koja je srednja škola završena, jer od nje zavisi koji je fakultet lakši.
-- [ ] Izbor fakulteta kroz razgovore sa roditeljima, bakom i komšijama, pa prijava, priprema i prijemni.
+- [ ] Biraju se **dva fakulteta**: prvi izbor i rezerva. Bira se kroz razgovore sa roditeljima, bakom i komšijama, pa se na oba ide na prijemni. Ta dva imena stoje na zgradama fakulteta u gradu.
 - [ ] Ljetni posao kod komšije ili u prodavnici, da se uštedi za selidbu.
 - [ ] Izbor smještaja, pakovanje i odlazak autobusom.
 
@@ -25,10 +25,12 @@ Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. 
 Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah postoji sve što će funkcije kasnije tražiti.
 
 1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
+   - **Dokle se stiglo:** model ulice je gotov: 14 zgrada sa obje strane, prolaz do servisa i magacina, ulaz u park, gradilište, stajalište, bankomat, tabla sa oglasima, klupe, bašta kafića, drveće, lampe i parkirana auta. Raspored je u `alati_izrade/grad_plan.py`, gradnja u `alati_izrade/grad.py`, a model u `svijet/grad.glb`.
+   - **Ostaje za ulicu:** ispeći svjetlo (`svjetlo.py peci 96 grad_tlo grad_sj grad_ju grad_izl_s grad_izl_j grad_dalj`), uvesti ulicu u igru (`pogon/svijet.js`, `js/mapa.js`, `js/osnova.json`), upaljeni prozori i lampe uveče, godišnja doba, pa „Prošetaj gradom“ u meniju. Model se u igru još ne učitava.
 2. [ ] **Tri stambene zgrade i prvi stan.** Svaka zgrada izgleda drugačije: ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune. Ukupno bar 15 stanova. Prvi se pravi mali stan.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
 4. [ ] **Ostali stanovi.** Tri veličine (garsonjera, jednosoban, dvosoban) i po dvije vrste od svake, dakle 6 različitih stanova koji se u zgradama ponavljaju. Soba kod gazdarice je jedna soba u dvosobnom stanu. Uz to i soba u domu.
-5. [ ] **Dva fakulteta, dvije zgrade.** Jedna nosi ime fakulteta koji je lik izabrao još u selu, a druga ime nekog drugog, slučajno izabranog, koji kasnije može da se upiše kao drugi. Unutra: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
+5. [ ] **Dva fakulteta, dvije zgrade.** Nose imena dva fakulteta koja je lik izabrao još u selu: prvi izbor i rezervu. Unutra: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
 6. [ ] **Banka i prodavnice.** Banka: šalteri, čekaonica, sto za kredit. Prodavnice: market od postojećeg, salon namještaja sa istim komadima, odjeća sa kabinom i ogledalom, tehnika.
 7. [ ] **Mjesta za posao.** Kafić (šank, kuhinja, bašta), kancelarija (stolovi, soba za razgovor), magacin, radionica, ambulanta od postojeće bolnice.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
@@ -47,7 +49,7 @@ Sada se ne prave: funkcije, ekrani za banku i budžet, novi početak i novi ljud
 ### Poslije: funkcije grada
 
 - [ ] **Mali grad, jedna ulica.** Sve na par minuta hoda: zgrada sa stanom, fakultet, banka, market, namještaj, odjeća i tehnika, kafić, kancelarije, autobuska i park.
-- [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. U gradu su dvije zgrade: izabrani fakultet i još jedan slučajan. Natpis, predmeti, težina, trajanje i poslovi su svoji.
+- [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. U gradu su dvije zgrade: prvi izbor i rezerva. Natpis, predmeti, težina, trajanje i poslovi su svoji.
 - [ ] **Poslovi bez fakulteta:** konobar, dostava, prodavac, magacin, građevina, kuvar, vozač, obezbjeđenje. **Sa fakultetom:** 2 do 3 za svaki. Red je: oglas, razgovor, probni rad, stalno, napredovanje. Gledaju se ocjene i iskustvo.
 - [ ] **Stan pod kiriju ili kupovina.** Stanova ima bar 15, ali nisu uvijek svi slobodni: ponuda za kiriju i kupovinu se mijenja. Dom, soba kod gazdarice, stan sa cimerom, garsonjera, veći stan. Kupuje se za gotovinu ili na kredit uz učešće. Jeftiniji smještaj znači manje mira za učenje i san.
 - [ ] **Lični budžet.** Pregled za mjesec: šta je ušlo, šta je otišlo, šta tek stiže na naplatu i koliko smije da se potroši. Kašnjenje donosi opomenu, pa može i da se izgubi stan.
