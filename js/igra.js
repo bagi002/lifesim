@@ -13,7 +13,7 @@ const ljudiOko = z => Object.values(Zi).filter(q => q !== z && q.tu && /stoji|ho
 // ---- unos
 const TIP = {}, SMER = {KeyW: [0, 1], KeyS: [0, -1], KeyA: [-1, 0], KeyD: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}, platno = K.r.domElement, pustiMis = () => document.pointerLockElement && document.exitPointerLock(); let MOZE = [], vuce = false;
 addEventListener('keydown', e => {
-  if (/^(Tab|Space|Arrow)/.test(e.code)) e.preventDefault(); if (e.repeat) return; TIP[e.code] = 1; Z.budi(); const br = /^Digit([1-9])$/.exec(e.code);
+  if (e.target.matches?.('input')) return; /* pise ime */ if (/^(Tab|Space|Arrow)/.test(e.code)) e.preventDefault(); if (e.repeat) return; TIP[e.code] = 1; Z.budi(); const br = /^Digit([1-9])$/.exec(e.code);
   if (br && U.izbor.uzmi) return U.izbor.uzmi(br[1] - 1); if (W.rezim == 'titl' && /Space|KeyE|KeyX/.test(e.code)) { W.dalje?.(); return } if (W.rezim != 'slobodno') return;
   if (e.code == 'KeyE') radnja(0); else if (br) radnja(br[1] - 1); else if (e.code == 'Tab') U.panel(); else if (e.code == 'KeyR') W.vodi++; else if (e.code == 'Escape') pauza();
 });
@@ -59,8 +59,8 @@ function sadaMoze() {
   if (kraj('klupa')) L.push({tekst: 'Sedi malo na klupu', uz: '20 min', radi: () => posao('klupa', 20, {volja: 6, energija: 2})}); if (kraj('krevetic1')) L.push({tekst: h > 20 || h < 5 ? 'Idi na spavanje' : 'Lezi i odmori', uz: h > 20 || h < 5 ? 'do jutra' : '1 sat', radi: h > 20 || h < 5 ? spavanje : () => posao('krevetic1_lezi', 60, {energija: 12, volja: 2})});
   return [L.length ? lik ? {mama: 'Mama', tata: 'Tata', baka: 'Baka', komsija: 'Komšija', komsinica: 'Komšinica', prodavacica: 'Prodavačica'}[lik.ime] : 'Možeš' : '', L.slice(0, 5)];
 }
-/** [ucenik|ucenica] u tekstu: uzme se ono sto odgovara liku. */
-const rod = t => t.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => W.s?.lik == 'ucenica' ? b : a);
+/** [ucenik|ucenica] u tekstu: uzme se ono sto odgovara liku. {ime}: ime koje je igrac upisao, onako kako se neko zove. */
+const rod = t => t.replace(/\{ime\}/g, () => S.zovi(W.s.ime, W.s.lik)).replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => W.s?.lik == 'ucenica' ? b : a);
 const nastavi = () => { W.rezim = 'slobodno'; W.rez = 1; sacuvaj() };
 /** Sjedne ili legne ako treba, ekran potamni, vrijeme prodje i ispise se sta se promijenilo. */
 async function posao(mj, min, o, rec = '') {
@@ -81,7 +81,7 @@ async function spavanje() {
 
 // ---- razgovor: tema, odgovor, i sta ostane poslije njega
 const usta = (z, t0, T) => { const n = Math.ceil(T * 30) + 2, viz = {jawOpen: Array.from({length: n}, (_, i) => i > n - 6 ? 0 : .05 + .17 * Math.abs(Math.sin(i * .37 + Math.sin(i * .11) * 2)))}; z.tr.govor.push({t0, t1: t0 + T, viz, gest: 'mirno'}); if (z.tr.govor.length > 6) z.tr.govor.shift() };
-async function reci(ko, tekst) { tekst = rod(tekst); const z = Zi[ko], T = 1.1 + tekst.length * .055; W.rezim = 'titl'; U.titl({ko, tekst}); usta(z, W.t + .1, T); await new Promise(r => { const q = setTimeout(r, T * 1000 + 700); W.dalje = () => { clearTimeout(q); r() } }); W.dalje = null; U.titl(null) }
+async function reci(ko, tekst) { tekst = rod(tekst); const z = Zi[ko], T = 1.1 + tekst.length * .055; W.rezim = 'titl'; U.titl({ko, tekst}, W.s.ime); usta(z, W.t + .1, T); await new Promise(r => { const q = setTimeout(r, T * 1000 + 700); W.dalje = () => { clearTimeout(q); r() } }); W.dalje = null; U.titl(null) }
 async function razgovor(z) {
   obuci();
   const s = W.s; W.rezim = 'prelaz'; U.akcije('', []); pustiMis(); W.sa = z.ime; if (/stoji/.test(z.stanje)) z.idiDo(z.x, z.z, Math.atan2(ja.x - z.x, ja.z - z.z), W.t); z.gledaj({lik: ja.ime}, W.t); ja.gledaj({lik: z.ime}, W.t); ja.h.idi(ja.x, ja.z, Math.atan2(z.x - ja.x, z.z - ja.z)); await ceka(500);
@@ -92,10 +92,14 @@ async function razgovor(z) {
 
 // ---- cuvanje i meni
 const sacuvaj = () => localStorage.setItem(KLJUC, JSON.stringify({s: W.s, mj: [ja.x, ja.z, ja.h.ry, ja.soba]})), ima = () => { try { return JSON.parse(localStorage.getItem(KLJUC)) } catch { return null } };
-function udji(s, mj) { W.s = s; ja = Zi[s.lik]; for (const n of ['ucenik', 'ucenica']) if (Zi[n] !== ja) Zi[n].nestani(); if (mj) ja.staniNa(...mj); else ja.stavi('krevetic1_uz', W.t); W.soba = ja.soba; W.doba = S.doba(s); ja.h.nakorak = (_, v) => Z.sitno(MP.vani(W.soba) ? 'korak_vani' : 'korak', {jac: clamp(.16 + v * .16, .1, .5)}); poRasporedu(1); kam.iza(ja.h.ry); W.rez = 1; U.meni(null); U.zamraci(false, 700); W.rezim = 'slobodno'; hudT = 0; Z.budi() }
-function novaIgra() { U.meni('Ko si ti?', '<p>Druga godina srednje škole, selo, i sve je još otvoreno.</p>', [['Učenik', () => smer('ucenik')], ['Učenica', () => smer('ucenica')], ['Nazad', pocetak]]) }
-const smer = lik => U.meni('Koji je tvoj smer?', '<p>Od smera zavisi koliko moraš da učiš i na koje fakultete možeš posle.</p>', [...Object.entries(SMEROVI).map(([k, q]) => [`${q.ime}<br><small>${q.opis}</small>`, () => { udji(S.novo(lik, k)); sacuvaj(); U.dolazak('Ponedeljak', 'autobus za školu ide do osam') }]), ['Nazad', novaIgra]]);
-function pocetak() { const q = ima(); W.rezim = 'meni'; U.meni('Život', '<p>Selo, škola, fakultet, prvi stan i prvi posao. Biraš ti.</p>', [...(q ? [['Nastavi', () => udji(q.s, q.mj)]] : []), ['Nova igra', novaIgra]]) }
+function udji(s, mj) { W.s = s; s.ime ||= S.IMENA[s.lik]; ja = Zi[s.lik]; for (const n of ['ucenik', 'ucenica']) if (Zi[n] !== ja) Zi[n].nestani(); if (mj) ja.staniNa(...mj); else ja.stavi('krevetic1_uz', W.t); W.soba = ja.soba; W.doba = S.doba(s); ja.h.nakorak = (_, v) => Z.sitno(MP.vani(W.soba) ? 'korak_vani' : 'korak', {jac: clamp(.16 + v * .16, .1, .5)}); poRasporedu(1); kam.iza(ja.h.ry); W.rez = 1; U.meni(null); U.zamraci(false, 700); W.rezim = 'slobodno'; hudT = 0; Z.budi() }
+function novaIgra(lik = 'ucenik', ime = '') {
+  const polje = () => document.getElementById('ime'), dalje = () => smer(lik, S.cistoIme(polje().value) || S.IMENA[lik]);
+  U.meni('Ko si ti?', `<div class=likovi>${[['ucenik', 'Muško'], ['ucenica', 'Žensko']].map(([k, n]) => `<button data-lik="${k}"><img src="/w/likovi/${k}.jpg" alt=""><span>${n}</span></button>`).join('')}</div><label class=ime>Ime<input id=ime maxlength=16 autocomplete=off spellcheck=false></label>`, [['Dalje', dalje], ['Nazad', pocetak]]);
+  const L = [...document.querySelectorAll('[data-lik]')], izaberi = k => { lik = k; for (const b of L) b.classList.toggle('on', b.dataset.lik == k); polje().placeholder = S.IMENA[k] }; for (const b of L) b.onclick = () => { Z.sitno('klik', {vrsta: 'sucelje'}); izaberi(b.dataset.lik); polje().focus() }; polje().value = ime; polje().onkeydown = e => { if (e.key == 'Enter') dalje() }; izaberi(lik); polje().focus();
+}
+const smer = (lik, ime) => U.meni('Koji je tvoj smer?', '<p>Od smera zavisi koliko moraš da učiš i na koje fakultete možeš posle.</p>', [...Object.entries(SMEROVI).map(([k, q]) => [`${q.ime}<br><small>${q.opis}</small>`, () => { udji(S.novo(lik, k, ime)); sacuvaj(); U.dolazak('Ponedeljak', 'autobus za školu ide do osam') }]), ['Nazad', () => novaIgra(lik, ime)]]);
+function pocetak() { const q = ima(); W.rezim = 'meni'; U.meni('Život', '<p>Selo, škola, fakultet, prvi stan i prvi posao. Biraš ti.</p>', [...(q ? [['Nastavi', () => udji(q.s, q.mj)]] : []), ['Nova igra', () => novaIgra()]]) }
 function pauza() { sacuvaj(); W.rezim = 'pauza'; pustiMis(); U.panel(false); const V = [1920, 1600, 1280, 960], P = k => { localStorage.setItem('zivot_podesavanja', JSON.stringify(podesavanja)); primeniPod(); pauza() }; U.meni('Pauza', '<p><b>W A S D</b> hodanje, <b>Shift</b> trčanje, miš pogled, <b>E</b> i brojevi radnje, <b>Tab</b> kako si i kuda vodi smer, <b>R</b> sledeći zadatak.</p>', [['Nastavi', () => { U.meni(null); W.rezim = 'slobodno' }], [`Slika: ${podesavanja.slika}`, () => { podesavanja.slika = V[(V.indexOf(+podesavanja.slika) + 1) % V.length]; P() }], [`Zvuk: ${Math.round(podesavanja.glasnoca * 100)}%`, () => { podesavanja.glasnoca = podesavanja.glasnoca > .95 ? 0 : +(podesavanja.glasnoca + .2).toFixed(1); P() }], ['Glavni meni', pocetak]]) }
 const primeniPod = () => { Z.jacina('sve', +podesavanja.glasnoca); Z.jacina('muzika', podesavanja.muzika * .7); kam.osjet = +podesavanja.mis; K.velicina(+podesavanja.slika) };
 

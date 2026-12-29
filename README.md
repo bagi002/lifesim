@@ -26,6 +26,7 @@ bash igraj.sh
 
 ## Šta već radi
 
+- Na početku biraš muško ili žensko i upisuješ ime. Ukućani te zovu po njemu.
 - Šest smjerova, devet fakulteta i spisak poslova i stanova (`js/podaci.js`).
 - Dan koji teče: škola, učenje na tri načina, kontrolni petkom, jelo, spavanje, džeparac, pomoć kod kuće.
 - Mama, tata, baka, komšije i prodavačica žive po svom rasporedu, i sa njima se priča.

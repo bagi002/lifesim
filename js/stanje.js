@@ -4,7 +4,16 @@ export const clamp = (x, a = 0, b = 100) => Math.min(b, Math.max(a, x));
 export const DANI = ['Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota', 'Nedelja'];
 export const PAR = {energija: ['Energija', 1], sitost: ['Sitost', 1], volja: ['Raspoloženje', 1], zdravlje: ['Zdravlje', 1], znanje: ['Znanje', 1], novac: ['Novac', 1], roditelji: ['Roditelji', 1], baka: ['Baka', 1]};
 export const BRZINA = .75;                                       // minuta u igri za jednu sekundu
-export const novo = (lik, smer) => ({v: 1, lik, smer, faza: 'selo', godina: 2, dan: 1, min: 6 * 60 + 40, energija: 82, sitost: 55, volja: 64, zdravlje: 88, znanje: 46, novac: 600, roditelji: 66, baka: 60, ocene: [], izost: 0, danas: {}});
+// ---- ime: igrac ga sam upise. Ostanu samo slova, razmak i crtica, jer se ispisuje na ekranu.
+export const IMENA = {ucenik: 'Marko', ucenica: 'Ana'};
+export const cistoIme = t => { const q = String(t || '').replace(/[^\p{L}\p{M} -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); return q && q[0].toUpperCase() + q.slice(1) };
+/** Kako se lik zove kad ga neko pozove: Stefan, Stefane; Milica, Milice. Ostala imena ostaju ista. */
+const VOKATIV = {Petar: 'Petre', Aleksandar: 'Aleksandre', Pavle: 'Pavle', Lav: 'Lave'};
+export function zovi(ime, lik) {
+  if (/[ -]/.test(ime)) return ime; if (lik == 'ucenica') return ime.length > 4 && /ica$/.test(ime) ? ime.slice(0, -1) + 'e' : ime; if (VOKATIV[ime]) return VOKATIV[ime];
+  const k = ime.slice(-1), o = {k: 'če', g: 'že', h: 'še'}[k]; return o ? ime.slice(0, -1) + o : /[bdlmnprstvšž]/.test(k) && !/(lj|nj)$/.test(ime) ? ime + 'e' : ime;
+}
+export const novo = (lik, smer, ime) => ({v: 1, lik, ime: cistoIme(ime) || IMENA[lik], smer, faza: 'selo', godina: 2, dan: 1, min: 6 * 60 + 40, energija: 82, sitost: 55, volja: 64, zdravlje: 88, znanje: 46, novac: 600, roditelji: 66, baka: 60, ocene: [], izost: 0, danas: {}});
 export const sat = s => s.min / 60, danU = s => (s.dan - 1) % 7, skolski = s => danU(s) < 5;
 export const doba = s => { const h = sat(s) % 24; return h >= 5.5 && h < 9 ? 'jutro' : h >= 9 && h < 18 ? 'dan' : h >= 18 && h < 21.5 ? 'vece' : 'noc' };
 /** Vrijeme prodje. Tijelo trosi, a umor i glad vuku raspolozenje. san: spava. */

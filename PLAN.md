@@ -4,7 +4,7 @@ Tok igre: **srednja škola u selu → izbor fakulteta → iznajmljeni stan u gra
 
 ## 1. Selo i srednja škola (počinje na 2. godini)
 
-- [x] Izbor lika i smjera, običan dan, ocjene, džeparac, razgovori.
+- [x] Izbor muško ili žensko, ime i smjer, običan dan, ocjene, džeparac, razgovori.
 - [ ] Kraj godine: prosjek, godišnji odmor, 3. i 4. godina.
 - [ ] Predmeti umjesto jednog „znanja": svaki smjer ima svoja tri glavna.
 - [ ] Društvo iz razreda: drug i drugarica sa kojima se uči i izlazi.
