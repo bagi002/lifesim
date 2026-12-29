@@ -25,10 +25,10 @@ Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. 
 Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah postoji sve što će funkcije kasnije tražiti.
 
 1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
-2. [ ] **Stambena zgrada i garsonjera.** Ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune.
+2. [ ] **Tri stambene zgrade i prvi stan.** Svaka zgrada izgleda drugačije: ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune. Ukupno bar 15 stanova. Prvi se pravi mali stan.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
-4. [ ] **Ostala tri stana:** soba u domu, soba kod gazdarice, dvosoban stan.
-5. [ ] **Fakultet.** Jedna zgrada za sve, natpis se mijenja: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
+4. [ ] **Ostali stanovi.** Tri veličine (garsonjera, jednosoban, dvosoban) i po dvije vrste od svake, dakle 6 različitih stanova koji se u zgradama ponavljaju. Soba kod gazdarice je jedna soba u dvosobnom stanu. Uz to i soba u domu.
+5. [ ] **Dva fakulteta, dvije zgrade.** Jedna nosi ime fakulteta koji je lik izabrao još u selu, a druga ime nekog drugog, slučajno izabranog, koji kasnije može da se upiše kao drugi. Unutra: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
 6. [ ] **Banka i prodavnice.** Banka: šalteri, čekaonica, sto za kredit. Prodavnice: market od postojećeg, salon namještaja sa istim komadima, odjeća sa kabinom i ogledalom, tehnika.
 7. [ ] **Mjesta za posao.** Kafić (šank, kuhinja, bašta), kancelarija (stolovi, soba za razgovor), magacin, radionica, ambulanta od postojeće bolnice.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
@@ -47,9 +47,9 @@ Sada se ne prave: funkcije, ekrani za banku i budžet, novi početak i novi ljud
 ### Poslije: funkcije grada
 
 - [ ] **Mali grad, jedna ulica.** Sve na par minuta hoda: zgrada sa stanom, fakultet, banka, market, namještaj, odjeća i tehnika, kafić, kancelarije, autobuska i park.
-- [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. Zgrada je zajednička, a natpis, predmeti, težina, trajanje i poslovi su svoji.
+- [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. U gradu su dvije zgrade: izabrani fakultet i još jedan slučajan. Natpis, predmeti, težina, trajanje i poslovi su svoji.
 - [ ] **Poslovi bez fakulteta:** konobar, dostava, prodavac, magacin, građevina, kuvar, vozač, obezbjeđenje. **Sa fakultetom:** 2 do 3 za svaki. Red je: oglas, razgovor, probni rad, stalno, napredovanje. Gledaju se ocjene i iskustvo.
-- [ ] **Stan pod kiriju ili kupovina.** Dom, soba kod gazdarice, stan sa cimerom, garsonjera, veći stan. Kupuje se za gotovinu ili na kredit uz učešće. Jeftiniji smještaj znači manje mira za učenje i san.
+- [ ] **Stan pod kiriju ili kupovina.** Stanova ima bar 15, ali nisu uvijek svi slobodni: ponuda za kiriju i kupovinu se mijenja. Dom, soba kod gazdarice, stan sa cimerom, garsonjera, veći stan. Kupuje se za gotovinu ili na kredit uz učešće. Jeftiniji smještaj znači manje mira za učenje i san.
 - [ ] **Lični budžet.** Pregled za mjesec: šta je ušlo, šta je otišlo, šta tek stiže na naplatu i koliko smije da se potroši. Kašnjenje donosi opomenu, pa može i da se izgubi stan.
 - [ ] **Banka.** Račun i kartica, štednja, dozvoljeni minus i kredit. Kredit dobija samo ko ima stalan posao i uredne račune.
 - [ ] **Prodavnice:** hrana, namještaj, odjeća, tehnika. Stvari nešto i donose: krevet bolji san, radni sto lakše učenje, laptop treba za neke poslove, uredna odjeća pomaže na razgovoru.
