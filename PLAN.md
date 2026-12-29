@@ -2,8 +2,8 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 29.12.2026:** rad je zastao ovdje. Odlučeno je da priča kreće ljeto pred fakultet i da je grad glavni posao, ali ništa od toga još nije napravljeno. Igra i dalje počinje u 2. godini srednje škole.
-> **Prvo kad se nastavi:** grad (dio 2), pa onda novi početak (dio 1).
+> **Stanje 29.12.2026:** odlučeno je da priča kreće ljeto pred fakultet i da je grad glavni posao. Igra za sada još počinje u 2. godini srednje škole.
+> **Redoslijed:** grad (dio 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
 
@@ -18,25 +18,34 @@ Selo ostaje kakvo jeste. Koriste se postojeća kuća, dvorište, prodavnica i ba
 
 ## 2. Grad (glavni posao)
 
-Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. Spisak ispod je prijedlog i može da se mijenja.
+Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. Mali je: dovoljna je jedna ulica iz koje se ulazi svuda.
 
-Prostori, redom kojim bi se pravili:
+### Šta mora da postoji
 
-- [ ] Iznajmljeni stan: soba sa krevetom i radnim stolom, mala kuhinja, kupatilo, ulaz.
-- [ ] Ulica pred zgradom: zgrade, trotoar, pješački prelaz, autobusko stajalište, drvored, rasvjeta, izlozi.
-- [ ] Fakultet: ulaz, hodnik sa oglasnom tablom, učionica.
-- [ ] Kafić, u kom može i da se radi.
-- [ ] Park sa klupama.
-- [ ] Gradska prodavnica, od postojeće.
-- [ ] Menza, soba u domu i drugi stanovi iz `STANOVI` u `js/podaci.js`.
+- [ ] **Mali grad, jedna ulica.** Zgrade, trotoar, pješački prelaz, autobusko stajalište, drvored, rasvjeta i izlozi.
+- [ ] **Mnogo fakulteta.** Sada ih je 9 u `js/podaci.js`, a treba ih znatno više. Svi mogu da dijele istu zgradu: ulaz, hodnik i učionicu, sa svojim natpisom.
+- [ ] **Više vrsta poslova.** Neki su bez fakulteta, a svaki fakultet otvara svoje.
+- [ ] **Stan: iznajmljivanje ili kupovina.** Od sobe kod gazdarice i doma do svog stana, za gotovinu ili na kredit.
+- [ ] **Lični budžet.** Šta je ušlo, šta je izašlo, šta tek dolazi na naplatu i koliko ostaje do kraja mjeseca.
+- [ ] **Prodavnice, više njih.** Hrana (od postojeće), namještaj, odjeća i tehnika.
+- [ ] **Banka.** Račun, štednja, kredit i rate.
+- [ ] **Uređivanje stana.** Namještaj se kupuje i raspoređuje, boje zidova i podova se mijenjaju. U iznajmljenom stanu može manje nego u svom.
 
-Život u gradu:
+### Prostori, redom
 
-- [ ] Selidba: soba kod gazdarice, cimer, garsonjera ili dom.
-- [ ] Mjesečni novac: roditelji šalju onoliko koliko mogu, a kirija, hrana i računi idu odmah.
+1. [ ] Ulica.
+2. [ ] Stan: soba sa krevetom i radnim stolom, mala kuhinja, kupatilo, ulaz. Namještaj je odvojen od zidova, da može da se mijenja i pomjera.
+3. [ ] Fakultet: ulaz, hodnik sa oglasnom tablom, učionica.
+4. [ ] Banka i prodavnice.
+5. [ ] Mjesta za rad: kafić i kancelarija.
+6. [ ] Park sa klupama.
+
+### Život u gradu
+
+- [ ] Selidba i mjesečni novac: roditelji šalju onoliko koliko mogu, a kirija, hrana i računi idu odmah.
 - [ ] Ispiti po rokovima. Kako učiš tokom semestra važnije je od zadnje noći.
-- [ ] Posao uz studije: konobar, dostava, časovi. Donosi pare, a odnosi snagu i vrijeme.
-- [ ] Novi ljudi: cimer, gazdarica, kolege sa fakulteta.
+- [ ] Posao uz studije donosi pare, a odnosi snagu i vrijeme.
+- [ ] Novi ljudi: cimer, gazdarica, kolege sa fakulteta i sa posla.
 - [ ] Odlazak kući vikendom i pozivi roditelja.
 
 Gdje se šta upisuje kad se pravi novi prostor:
