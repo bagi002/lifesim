@@ -26,6 +26,7 @@ Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah p
 
 1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
    - **Dokle se stiglo:** model ulice je gotov: 14 zgrada sa obje strane, prolaz do servisa i magacina, ulaz u park, gradilište, stajalište, bankomat, tabla sa oglasima, klupe, bašta kafića, drveće, lampe i parkirana auta. Raspored je u `alati_izrade/grad_plan.py`, gradnja u `alati_izrade/grad.py`, a model u `svijet/grad.glb`.
+   - **Greške za popravku:** parkirana auta imaju crne pukotine (smanjenje mreže u `parkirano` razdvaja vrata od karoserije), a tekst na ekranu bankomata je odsječen.
    - **Ostaje za ulicu:** ispeći svjetlo (`svjetlo.py peci 96 grad_tlo grad_sj grad_ju grad_izl_s grad_izl_j grad_dalj`), uvesti ulicu u igru (`pogon/svijet.js`, `js/mapa.js`, `js/osnova.json`), upaljeni prozori i lampe uveče, godišnja doba, pa „Prošetaj gradom“ u meniju. Model se u igru još ne učitava.
 2. [ ] **Tri stambene zgrade i prvi stan.** Svaka zgrada izgleda drugačije: ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune. Ukupno bar 15 stanova. Prvi se pravi mali stan.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
