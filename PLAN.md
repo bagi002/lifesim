@@ -22,31 +22,33 @@ Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. 
 
 ### Šta mora da postoji
 
-- [ ] **Mali grad, jedna ulica.** Zgrade, trotoar, pješački prelaz, autobusko stajalište, drvored, rasvjeta i izlozi.
-- [ ] **Mnogo fakulteta.** Sada ih je 9 u `js/podaci.js`, a treba ih znatno više. Svi mogu da dijele istu zgradu: ulaz, hodnik i učionicu, sa svojim natpisom.
-- [ ] **Više vrsta poslova.** Neki su bez fakulteta, a svaki fakultet otvara svoje.
-- [ ] **Stan: iznajmljivanje ili kupovina.** Od sobe kod gazdarice i doma do svog stana, za gotovinu ili na kredit.
-- [ ] **Lični budžet.** Šta je ušlo, šta je izašlo, šta tek dolazi na naplatu i koliko ostaje do kraja mjeseca.
-- [ ] **Prodavnice, više njih.** Hrana (od postojeće), namještaj, odjeća i tehnika.
-- [ ] **Banka.** Račun, štednja, kredit i rate.
-- [ ] **Uređivanje stana.** Namještaj se kupuje i raspoređuje, boje zidova i podova se mijenjaju. U iznajmljenom stanu može manje nego u svom.
+- [ ] **Mali grad, jedna ulica.** Sve na par minuta hoda: zgrada sa stanom, fakultet, banka, market, namještaj, odjeća i tehnika, kafić, kancelarije, autobuska i park.
+- [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. Zgrada je zajednička, a natpis, predmeti, težina, trajanje i poslovi su svoji.
+- [ ] **Poslovi bez fakulteta:** konobar, dostava, prodavac, magacin, građevina, kuvar, vozač, obezbjeđenje. **Sa fakultetom:** 2 do 3 za svaki. Red je: oglas, razgovor, probni rad, stalno, napredovanje. Gledaju se ocjene i iskustvo.
+- [ ] **Stan pod kiriju ili kupovina.** Dom, soba kod gazdarice, stan sa cimerom, garsonjera, veći stan. Kupuje se za gotovinu ili na kredit uz učešće. Jeftiniji smještaj znači manje mira za učenje i san.
+- [ ] **Lični budžet.** Pregled za mjesec: šta je ušlo, šta je otišlo, šta tek stiže na naplatu i koliko smije da se potroši. Kašnjenje donosi opomenu, pa može i da se izgubi stan.
+- [ ] **Banka.** Račun i kartica, štednja, dozvoljeni minus i kredit. Kredit dobija samo ko ima stalan posao i uredne račune.
+- [ ] **Prodavnice:** hrana, namještaj, odjeća, tehnika. Stvari nešto i donose: krevet bolji san, radni sto lakše učenje, laptop treba za neke poslove, uredna odjeća pomaže na razgovoru.
+- [ ] **Uređivanje stana.** Komad se kupi, pomjeri, okrene i spusti. Mijenjaju se boja zidova i pod. U iznajmljenom se unose samo svoje stvari, a u svom se mijenja sve. Staro može da se proda.
+- [ ] **Život:** ispitni rokovi, cimer, kolege, drugari, ljubav, vikend kod kuće, pozivi roditelja. Umor i zdravlje se računaju.
 
-### Prostori, redom
+### Redoslijed rada
 
 1. [ ] Ulica.
-2. [ ] Stan: soba sa krevetom i radnim stolom, mala kuhinja, kupatilo, ulaz. Namještaj je odvojen od zidova, da može da se mijenja i pomjera.
-3. [ ] Fakultet: ulaz, hodnik sa oglasnom tablom, učionica.
-4. [ ] Banka i prodavnice.
-5. [ ] Mjesta za rad: kafić i kancelarija.
-6. [ ] Park sa klupama.
+2. [ ] Stan: soba, mala kuhinja, kupatilo, ulaz. Namještaj je odvojen od zidova, da može da se mijenja i pomjera.
+3. [ ] Namještaj i uređivanje.
+4. [ ] Fakultet (ulaz, hodnik sa oglasnom tablom, učionica) i spisak fakulteta.
+5. [ ] Budžet i banka.
+6. [ ] Prodavnice.
+7. [ ] Poslovi, sa kafićem i kancelarijom kao mjestima za rad.
+8. [ ] Novi početak u selu (dio 1).
 
-### Život u gradu
+### Važi ako se ne odluči drugačije
 
-- [ ] Selidba i mjesečni novac: roditelji šalju onoliko koliko mogu, a kirija, hrana i računi idu odmah.
-- [ ] Ispiti po rokovima. Kako učiš tokom semestra važnije je od zadnje noći.
-- [ ] Posao uz studije donosi pare, a odnosi snagu i vrijeme.
-- [ ] Novi ljudi: cimer, gazdarica, kolege sa fakulteta i sa posla.
-- [ ] Odlazak kući vikendom i pozivi roditelja.
+- Mjesec traje 3 dana igre: dva radna i jedan slobodan.
+- Od roditelja stiže za kiriju i nešto hrane, a za ostalo mora da se radi.
+- Auto dolazi kasnije, kad sve ovo proradi.
+- Prvo samo ljubav i zajednički stan, a porodica poslije.
 
 Gdje se šta upisuje kad se pravi novi prostor:
 
