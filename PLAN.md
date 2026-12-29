@@ -3,7 +3,7 @@
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
 > **Stanje 29.12.2026:** odlučeno je da priča kreće ljeto pred fakultet i da je grad glavni posao. Igra za sada još počinje u 2. godini srednje škole.
-> **Redoslijed:** grad (dio 2), pa novi početak (dio 1).
+> **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
 
@@ -20,7 +20,31 @@ Selo ostaje kakvo jeste. Koriste se postojeća kuća, dvorište, prodavnica i ba
 
 Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. Mali je: dovoljna je jedna ulica iz koje se ulazi svuda.
 
-### Šta mora da postoji
+### Prvo: izgled grada
+
+Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah postoji sve što će funkcije kasnije tražiti.
+
+1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
+2. [ ] **Stambena zgrada i garsonjera.** Ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune.
+3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
+4. [ ] **Ostala tri stana:** soba u domu, soba kod gazdarice, dvosoban stan.
+5. [ ] **Fakultet.** Jedna zgrada za sve, natpis se mijenja: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
+6. [ ] **Banka i prodavnice.** Banka: šalteri, čekaonica, sto za kredit. Prodavnice: market od postojećeg, salon namještaja sa istim komadima, odjeća sa kabinom i ogledalom, tehnika.
+7. [ ] **Mjesta za posao.** Kafić (šank, kuhinja, bašta), kancelarija (stolovi, soba za razgovor), magacin, radionica, ambulanta od postojeće bolnice.
+8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
+
+U meni ide „Prošetaj gradom“, da sve može da se obiđe i prije nego što funkcije prorade.
+
+Za svaki prostor važi:
+
+- Upisana su mjesta gdje lik sjedi, leži, stoji i radi, i gdje stoji prodavac ili službenik.
+- Vrata se otvaraju, a kroz namještaj i zidove se ne prolazi.
+- Učitava se samo dio grada u kom je lik.
+- Izgled je bar kao kuća u selu i gleda se izbliza prije nego što uđe u igru.
+
+Sada se ne prave: funkcije, ekrani za banku i budžet, novi početak i novi ljudi.
+
+### Poslije: funkcije grada
 
 - [ ] **Mali grad, jedna ulica.** Sve na par minuta hoda: zgrada sa stanom, fakultet, banka, market, namještaj, odjeća i tehnika, kafić, kancelarije, autobuska i park.
 - [ ] **Oko 20 fakulteta** (sada ih je 9 u `js/podaci.js`): elektrotehnika, računari, mašinstvo, građevina, arhitektura, saobraćaj, medicina, stomatologija, farmacija, veterina, ekonomija, pravo, učiteljski, psihologija, jezici, novinarstvo, sport, dizajn, poljoprivreda, turizam. Zgrada je zajednička, a natpis, predmeti, težina, trajanje i poslovi su svoji.
@@ -31,17 +55,6 @@ Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. 
 - [ ] **Prodavnice:** hrana, namještaj, odjeća, tehnika. Stvari nešto i donose: krevet bolji san, radni sto lakše učenje, laptop treba za neke poslove, uredna odjeća pomaže na razgovoru.
 - [ ] **Uređivanje stana.** Komad se kupi, pomjeri, okrene i spusti. Mijenjaju se boja zidova i pod. U iznajmljenom se unose samo svoje stvari, a u svom se mijenja sve. Staro može da se proda.
 - [ ] **Život:** ispitni rokovi, cimer, kolege, drugari, ljubav, vikend kod kuće, pozivi roditelja. Umor i zdravlje se računaju.
-
-### Redoslijed rada
-
-1. [ ] Ulica.
-2. [ ] Stan: soba, mala kuhinja, kupatilo, ulaz. Namještaj je odvojen od zidova, da može da se mijenja i pomjera.
-3. [ ] Namještaj i uređivanje.
-4. [ ] Fakultet (ulaz, hodnik sa oglasnom tablom, učionica) i spisak fakulteta.
-5. [ ] Budžet i banka.
-6. [ ] Prodavnice.
-7. [ ] Poslovi, sa kafićem i kancelarijom kao mjestima za rad.
-8. [ ] Novi početak u selu (dio 1).
 
 ### Važi ako se ne odluči drugačije
 
