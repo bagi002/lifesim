@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 30.12.2026 u 17:15:** gotovi su ulica, tri stambene zgrade iznutra, prvi stan, kafić, banka i četiri prodavnice (namještaj, odjeća, tehnika, market). Sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i uđe u svaki od tih prostora. Šta se nije stiglo piše u dijelu „Dokle se stalo“. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
+> **Stanje 30.12.2026 u 16:35:** gotovi su ulica, tri stambene zgrade iznutra, dva stana, kafić, banka i četiri prodavnice (namještaj, odjeća, tehnika, market). Sve je povezano: iz oba stana se stepenicama ili liftom izađe na ulicu i uđe u svaki od tih prostora. Šta se nije stiglo piše u dijelu „Dokle se stalo“. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -46,29 +46,33 @@ Prave se samo prostori, stvari u njima i pokreti likova i vrata, bez interfejsa 
    - **Ostaje:** kancelarija, magacin, radionica i ambulanta.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
 
-### Dokle se stalo (30.12.2026. u 17:15)
+### Dokle se stalo (30.12.2026. u 16:35)
 
 Nije se stiglo, a radi se ovim redom:
 
-1. **Ostalih pet stanova.** U igri zasad postoji samo jedan stan, pa prvo treba napraviti da ih može biti više. Raspored je smišljen, a namještaj je iz postojećih 46 komada:
+1. **Ostala četiri stana.** Igra sada podržava koliko god stanova, a gotova su dva: `g1` (stara zgrada, 1. sprat) i `g2` (nova zgrada, 2. sprat, savremena garsonjera). Ostaje:
 
-   | Oznaka | Zgrada i sprat | Vrata u hodniku | Kakav je stan | Prozori na ulicu (x) |
+   | Oznaka | Zgrada i sprat | Vrata u hodniku | Kakav je stan | Dokle je |
    |---|---|---|---|---|
-   | g2 | nova, 2. sprat | 2, naprijed | savremena garsonjera | 237.5 |
-   | j2 | nova, 3. sprat | 1, lijevo | jednosoban sa balkonom | 231.2 (vrata balkona), 233.6 |
-   | d1 | nova, 4. sprat | 4, desno | dvosoban sa balkonom | 237.5, 241.5 (vrata balkona), 243.9 |
-   | j1 | sa lođama, 2. sprat | 1, lijevo | jednosoban sa lođom | 225, 228.35 (vrata lođe), 229.85 |
-   | d2 | stara, 3. sprat | 3, desno | gazdaričin stan sa sobom za izdavanje | 139.89, 142.67, 145.45 |
+   | j2 | nova (`b`), 3. sprat | 3, naprijed | jednosoban sa balkonom na koji se izlazi | raspored započet u `stanovi_plan.py`, modela nema |
+   | d1 | nova (`b`), 4. sprat | 2 ili 3, naprijed | dvosoban sa balkonom | nije počet |
+   | j1 | sa lođama (`c`), 2. sprat | 2 ili 3, naprijed | jednosoban sa lođom | nije počet |
+   | d2 | stara (`a`), 3. sprat | 2, naprijed | gazdaričin stan sa sobom za izdavanje | nije počet |
 
-   Prednji zid stana je na z=100, bez okretanja u odnosu na hodnik. Na balkon i lođu se izlazi, pod je u ravni sa stanom.
-   Gdje se mijenja: `STAN` u `js/prostor.js` i `g1_*` u `pogon/svijet.js` i `alati_izrade/svjetlo.py` sada važe samo za prvi stan. Umjesto toga treba spisak stanova iz novog `alati_izrade/stanovi_plan.py`, kao što `lokali_plan.py` već radi za prodavnice.
+   Zasad se u stan ulazi samo kroz vrata na prednjem zidu hodnika. Bočna vrata (1 i 4) još nisu podržana, pa su ovdje svuda izabrana prednja. Prednji zid stana je na z=100, a prozori moraju da stoje tačno tamo gdje su na fasadi (`zgrade_plan.py`).
+
+   Novi stan se dodaje ovako:
+   1. Raspored, namještaj i mjesta: `stan(...)` u `alati_izrade/stanovi_plan.py`. Ime se upiše u `GOTOVI` tek kad postoji model, pa `python3 alati_izrade/mjesta.py`.
+   2. Model: `stan_ime()` u `alati_izrade/stanovi.py`, pa `alati/kuca-venv/bin/python alati_izrade/novo.py stan_ime` i `alati/venv/bin/python alati_izrade/manje.py stan_ime.glb`.
+   3. Svjetlo: `bash alati_izrade/peci_zgrade.sh "stan_ime ime_soba ime_kuh ime_kup"`.
+   4. Proba: `node alati_izrade/proba_stan.cjs ime`, uveče `… ime vece`, a za sva mjesta `… ime mjesta`.
 2. **Soba u domu.**
 3. **Dva fakulteta.**
 4. **Kancelarija, ambulanta, magacin i radionica.**
 5. **Park.**
 6. **Ulica:** kiša, zvuk grada, zvuk koraka i lifta, i svjetlo u prozoru kad je neko kod kuće.
 7. **Učitavanje.** Sada se cijeli grad učita odjednom, i to traje oko 7 sekundi. Sa svakim novim prostorom biva duže, pa treba učitavati samo dio u kom je lik.
-8. **Dotjerivanje:** jastuci, tkanine i druge sitne stvari u prodavnicama su bile uglaste zbog greške u svjetlu. Tamo je popravljeno, a isto treba uraditi i u prvom stanu, hodnicima i seoskim kućama. Za to se svjetlo u njima računa ponovo, jer su sirovi podaci obrisani.
+8. **Dotjerivanje:** jastuci, tkanine i druge sitne stvari u prodavnicama su bile uglaste zbog greške u svjetlu. Tamo je popravljeno, a isto treba uraditi i u stanu `g1`, hodnicima i seoskim kućama. Za to se svjetlo u njima računa ponovo, jer su sirovi podaci obrisani.
 
 Novi javni prostor se dodaje ovako:
 

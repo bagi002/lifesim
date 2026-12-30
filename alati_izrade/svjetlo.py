@@ -37,9 +37,11 @@ for _n, _q in _L.items(): LAMPE[_n] = _q[0]; JOS[_n] = _q[1:]
 for _k in "abc": PAKETI[f"zgrada_{_k}"] = (f"ulaz_{_k}", f"sprat_{_k}", f"sprat_{_k}_st"); GLB[f"zgrada_{_k}"] = (f"svijet/zgrada_{_k}.glb",); VEL.update({f"ulaz_{_k}": 2048, f"sprat_{_k}": 1024, f"sprat_{_k}_st": 1024})
 PAKETI["stan_g1"] = ("g1_soba", "g1_kuh", "g1_kup"); GLB["stan_g1"] = ("svijet/stan_g1.glb",); VEL.update(g1_soba=2048, g1_kuh=2048, g1_kup=1024)
 for _k in "abc": SAKRIJ[f"ulaz_{_k}"] = ("van_s3", f"sprat_{_k}", f"sprat_{_k}_st", f"sprat_{_k}_sitno"); SAKRIJ[f"sprat_{_k}"] = SAKRIJ[f"sprat_{_k}_st"] = ("van_u1", "van_u2", "van_u3", f"ulaz_{_k}", f"ulaz_{_k}_sitno")
-import lokali_plan as LP
+import lokali_plan as LP, stanovi_plan as SP
 for _s in LP.LOKALI.values():
     _s = _s["soba"]; PAKETI[_s] = tuple(n for n in LP.SOBE if LP.PAKET[n] == _s); GLB[_s] = (f"svijet/{_s}.glb",)
+for _i in SP.STANOVI:
+    if _i != "g1": PAKETI["stan_" + _i] = tuple(n for n in LP.SOBE if LP.PAKET[n] == "stan_" + _i); GLB["stan_" + _i] = (f"svijet/stan_{_i}.glb",)
 for _n, _q in LP.LAMPE.items(): LAMPE[_n] = _q[0]; JOS[_n] = _q[1:]; VEL[_n] = LP.VEL[_n]
 UNUTRA = lambda paket: paket[:7] == "zgrada_" or paket[:5] == "stan_" or paket[:4] == "lok_"
 OUT = "svijet/svjetlo"; os.makedirs(OUT, exist_ok=True)
@@ -60,7 +62,7 @@ def okolina(bpy, s, C, paket):
     """Sta je napolju dok se pece unutrasnjost: ulica i kuce preko puta, dvoriste iza. Ne ide u model."""
     def ploca(p, b, n):
         me = bpy.data.meshes.new(n); me.from_pydata([C(*q) for q in p], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new(n, me); s.collection.objects.link(o); m = bpy.data.materials.new(n); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*b, 1); m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1; me.materials.append(m)
-    y = -6.75 if paket == "stan_g1" else 0
+    y = -SP.STANOVI[paket[5:]].get("y", 6.75) if paket[:5] == "stan_" else 0
     for zf, zb in ([(LP.FL + LP.DEB, None)] if paket[:4] == "lok_" else [(100.25, None)] if paket[:5] == "stan_" else [(60.25, 50.2), (None, 73.8)]):
         if zf: ploca([(110, y - .02, zf), (260, y - .02, zf), (260, y - .02, zf + 16), (110, y - .02, zf + 16)], (.38, .36, .34), "van_u1"); ploca([(110, y, zf + 16), (260, y, zf + 16), (260, y + 11, zf + 16), (110, y + 11, zf + 16)], (.55, .48, .40), "van_u2")
         if zb: ploca([(110, y - .5, zb - 9), (180, y - .5, zb - 9), (180, y + 6, zb - 9), (110, y + 6, zb - 9)], (.50, .46, .40), "van_u3" if zf else "van_s3")
@@ -228,12 +230,12 @@ def u_prostoru(sirovo, cisto, n, sirina=64, k=44):
     from scipy.spatial import cKDTree
     v = cisto.shape[0]
     if n not in SUSJEDI:
-        y, x, P, N = polozaji(n, v); m = np.zeros((v, v), bool); m[y, x] = 1; L, br = label(m); d = edt(m); naj = np.r_[0, maximum(d, L, np.arange(1, br + 1))]; uz = (naj[L] < sirina / 2)[y, x]; iv = np.where(d[y, x] <= 1, .2, 1).astype("f4")
+        y, x, P, N = polozaji(n, v); m = np.zeros((v, v), bool); m[y, x] = 1; L, br = label(m); d = edt(m); naj = np.r_[0, maximum(d, L, np.arange(1, br + 1))]; uz = (naj[L] < sirina / 2)[y, x]; iv = np.where(d[y, x] <= 1, .2, 1).astype("f4"); vuz = (naj[L] < 9)[y, x]
         T = cKDTree(P); Pu, Nu, J, W = P[uz], N[uz], [], []
         for q in range(0, len(Pu), 200000):    # u dijelovima, da ne pojede memoriju
             r, j = T.query(Pu[q:q + 200000], k=k, workers=-1); r = r.astype("f4"); sg = np.maximum(r[:, -1:] * .5, .012); w = np.exp(-(r / sg) ** 2 / 2) * np.clip((np.einsum("ik,ijk->ij", Nu[q:q + 200000], N[j]) - .72) / .2, 0, 1) * iv[j]; w[:, 0] += 1e-4; J.append(j.astype("i4")); W.append((w / w.sum(1, keepdims=True)).astype("f4"))
-        SUSJEDI.clear(); SUSJEDI[n] = y, x, uz, np.concatenate(J), np.concatenate(W), m; print("susjedi", n, round(uz.mean(), 2), flush=True)
-    y, x, uz, j, w, m = SUSJEDI[n]; F = cisto[y, x].astype("f4"); F[uz] = np.minimum(sirovo[y, x][uz], np.percentile(sirovo[y, x], 99.8))
+        SUSJEDI.clear(); SUSJEDI[n] = y, x, uz, np.concatenate(J), np.concatenate(W), m, vuz; print("susjedi", n, round(uz.mean(), 2), flush=True)
+    y, x, uz, j, w, m, vuz = SUSJEDI[n]; F = cisto[y, x].astype("f4"); F[vuz] = np.minimum(sirovo[y, x][vuz], np.percentile(sirovo[y, x], 99.8))          # u najuzim trakama ciscenje ostavi mrlje, pa se krece od sirovog
     for _ in range(3): F[uz] = np.stack([(F[:, i][j] * w).sum(1) for i in range(3)], 1)
     return y, x, uz, F, m
 
@@ -269,7 +271,7 @@ def cisti(bpy=None, sobe=()):
         o = np.maximum(o.reshape(v, v, 4)[::-1, :, :3], 0)
         if a.max() > 0 and np.abs(o - a[::-1]).mean() < 1e-3 * a.mean(): raise SystemExit(f"NIJE OCISCENO {n} {vr}: zrno je ostalo, pokreni ponovo")
         j = float(np.percentile(o, 99.7)) * 1.15 + 1e-6; d = SK.setdefault(n, dict(vel=v, slike={})); d["vel"] = v; d["slike"][vr] = round(j, 5)
-        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = (lokal_(a, o, j, sl, n, MK[n]) if n.startswith("lok_") else savovi(uske(sl, MK[n] > 0), MK[n])) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
+        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = (lokal_(a, o, j, sl, n, MK[n]) if n.startswith("lok_") or n[2:3] == "_" else savovi(uske(sl, MK[n] > 0), MK[n])) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
     json.dump(SK, open(f, "w"))
 
 

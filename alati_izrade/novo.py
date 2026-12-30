@@ -411,7 +411,7 @@ def grad_u():
 
 
 def zgrade_u():                             # tri stambene zgrade iznutra i stanovi
-    for f in ("grad.py", "namjestaj.py", "zgrade.py") + (("lokali.py", "komadi.py", "prodavnice.py", "market.py") if KOJI[:4] == "lok_" or KOJI == "namjestaj" else ()): exec(compile(open(os.path.join(_d, f), encoding="utf-8").read(), f, "exec"), globals())
+    for f in ("grad.py", "namjestaj.py", "zgrade.py") + (("lokali.py", "komadi.py", "prodavnice.py", "market.py") + (("stanovi.py",) if KOJI[:5] == "stan_" else ()) if KOJI[:4] == "lok_" or KOJI == "namjestaj" or KOJI[:5] == "stan_" and KOJI != "stan_g1" else ()): exec(compile(open(os.path.join(_d, f), encoding="utf-8").read(), f, "exec"), globals())
     return zgrada_u(KOJI[-1]) if KOJI.startswith("zgrada_") else globals()[KOJI]()
 
 

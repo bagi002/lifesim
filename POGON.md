@@ -41,5 +41,6 @@ Prvo `bash instaliraj.sh izrada`. Za svijet treba i Blender.
 - `proba_grad.cjs`: prošeta gradom bez prozora i sačuva slike (`dan vece noc jesen zima jutro`), `tok` provjeri hodanje, sjedenje i meni, a `brzina` broj slika u sekundi.
 - `lokali_plan.py`, `lokali.py`, `prodavnice.py`, `market.py`, `komadi.py`: raspored i modeli kafića, banke i prodavnica, i 46 komada namještaja sa cijenama. `proba_lokal.cjs` uđe u jedan od njih i obiđe ga.
 - `zgrade_plan.py`, `zgrade.py`, `namjestaj.py`: raspored zgrada i stanova, model, i namještaj koji se postavlja jednim pozivom. `novo.py stan_g1` napravi model, a `peci_zgrade.sh` ispeče svjetlo.
+- `stanovi_plan.py`, `stanovi.py`: raspored i modeli ostalih stanova. Kako se dodaje novi piše u `PLAN.md`. `proba_stan.cjs` uđe u stan liftom, obiđe ga i vrati se.
 - `proba_put.cjs`: prođe cijeli put ulica, ulaz, stepenice, stan i nazad, i lift (`a`, `b`, `c` su zgrade). `proba_korak.cjs`: hod po stepenicama sa strane.
 - `proba.cjs`: odigra kratak dio dana bez prozora i sačuva slike u `out/proba`.

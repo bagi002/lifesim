@@ -31,7 +31,7 @@ bash igraj.sh
 - Dan koji teče: škola, učenje na tri načina, kontrolni petkom, jelo, spavanje, džeparac, pomoć kod kuće.
 - Mama, tata, baka, komšije i prodavačica žive po svom rasporedu, i sa njima se priča.
 - Kuća, dvorište, štala, bakina kuća, prodavnica i bolnica. Vozi se i auto, ali još nije uključen u igru.
-- Grad za kasniji dio igre može već da se prošeta („Prošetaj gradom“ u meniju): ulica, tri stambene zgrade sa stepenicama i liftom, jedan stan, kafić, banka, salon namještaja, odjeća, tehnika i market. Zasad su to samo prostori, bez zadataka.
+- Grad za kasniji dio igre može već da se prošeta („Prošetaj gradom“ u meniju): ulica, tri stambene zgrade sa stepenicama i liftom, dva stana, kafić, banka, salon namještaja, odjeća, tehnika i market. Zasad su to samo prostori, bez zadataka.
 - Napredak se čuva sam.
 
 ## Gdje je šta
