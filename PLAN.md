@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 30.12.2026 u 13:00:** gotovi su ulica, tri stambene zgrade iznutra i prvi stan, i sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i nazad. Slijede ostali stanovi i namještaj. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
+> **Stanje 30.12.2026 u 16:30:** gotovi su ulica, tri stambene zgrade iznutra, prvi stan, kafić, banka i četiri prodavnice (namještaj, odjeća, tehnika, market). Sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i uđe u svaki od tih prostora. Šta se nije stiglo piše u dijelu „Dokle se stalo“. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -35,11 +35,47 @@ Prave se samo prostori, stvari u njima i pokreti likova i vrata, bez interfejsa 
    - **Pokreti:** hod uz i niz stepenice (svako stopalo na svom stepeniku), vrata zgrade i stana, klizna vrata lifta, sandučići, ormar, frižider, mašina i tuš. Upisana su mjesta za sjedenje, ležanje i stajanje.
    - **Ostaje:** da se na prozoru stana vidi ko je kod kuće kad se gleda sa ulice, sjedanje i ležanje u stanu izbliza, i zvuk koraka i lifta.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
+   - **Urađeno:** 46 komada, svaki sa imenom, cijenom, mjerama i mjestima za sjedenje ili ležanje. Modeli su u `svijet/namjestaj.glb`, podaci u `svijet/namjestaj.json`, a gradnja u `alati_izrade/komadi.py`. Isti komadi stoje u salonu, kafiću i banci.
+   - **Ostaje:** boje zidova i vrste podova koje mogu da se mijenjaju.
 4. [ ] **Ostali stanovi.** Tri veličine (garsonjera, jednosoban, dvosoban) i po dvije vrste od svake, dakle 6 različitih stanova koji se u zgradama ponavljaju. Soba kod gazdarice je jedna soba u dvosobnom stanu. Uz to i soba u domu.
 5. [ ] **Dva fakulteta, dvije zgrade.** Nose imena dva fakulteta koja je lik izabrao još u selu: prvi izbor i rezervu. Unutra: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
 6. [ ] **Banka i prodavnice.** Banka: šalteri, čekaonica, sto za kredit. Prodavnice: market od postojećeg, salon namještaja sa istim komadima, odjeća sa kabinom i ogledalom, tehnika.
+   - **Urađeno:** banka (šalteri, čekaonica, sto za kredit), salon namještaja, odjeća sa tri kabine koje se otvaraju, tehnika i market (police, rashladne vitrine, voće i povrće, kase). U svaki se ulazi sa ulice, kroz izlog se vidi unutra, a upisana su i mjesta za kupce i zaposlene.
 7. [ ] **Mjesta za posao.** Kafić (šank, kuhinja, bašta), kancelarija (stolovi, soba za razgovor), magacin, radionica, ambulanta od postojeće bolnice.
+   - **Urađeno:** kafić sa šankom, stolovima, kuhinjom i toaletom, povezan sa baštom na ulici.
+   - **Ostaje:** kancelarija, magacin, radionica i ambulanta.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
+
+### Dokle se stalo (30.12.2026. u 16:30)
+
+Nije se stiglo, a radi se ovim redom:
+
+1. **Ostalih pet stanova.** U igri zasad postoji samo jedan stan, pa prvo treba napraviti da ih može biti više. Raspored je smišljen, a namještaj je iz postojećih 46 komada:
+
+   | Oznaka | Zgrada i sprat | Vrata u hodniku | Kakav je stan | Prozori na ulicu (x) |
+   |---|---|---|---|---|
+   | g2 | nova, 2. sprat | 2, naprijed | savremena garsonjera | 237.5 |
+   | j2 | nova, 3. sprat | 1, lijevo | jednosoban sa balkonom | 231.2 (vrata balkona), 233.6 |
+   | d1 | nova, 4. sprat | 4, desno | dvosoban sa balkonom | 237.5, 241.5 (vrata balkona), 243.9 |
+   | j1 | sa lođama, 2. sprat | 1, lijevo | jednosoban sa lođom | 225, 228.35 (vrata lođe), 229.85 |
+   | d2 | stara, 3. sprat | 3, desno | gazdaričin stan sa sobom za izdavanje | 139.89, 142.67, 145.45 |
+
+   Prednji zid stana je na z=100, bez okretanja u odnosu na hodnik. Na balkon i lođu se izlazi, pod je u ravni sa stanom.
+   Gdje se mijenja: `STAN` u `js/prostor.js` i `g1_*` u `pogon/svijet.js` i `alati_izrade/svjetlo.py` sada važe samo za prvi stan. Umjesto toga treba spisak stanova iz novog `alati_izrade/stanovi_plan.py`, kao što `lokali_plan.py` već radi za prodavnice.
+2. **Soba u domu.**
+3. **Dva fakulteta.**
+4. **Kancelarija, ambulanta, magacin i radionica.**
+5. **Park.**
+6. **Ulica:** kiša, zvuk grada, zvuk koraka i lifta, i svjetlo u prozoru kad je neko kod kuće.
+7. **Učitavanje.** Sada se cijeli grad učita odjednom, i to traje oko 7 sekundi. Sa svakim novim prostorom biva duže, pa treba učitavati samo dio u kom je lik.
+8. **Dotjerivanje:** odjeća na lutkama i vješalicama se u igri izbliza vidi pomalo uglasto, a prodavnice još nisu pregledane uveče i noću.
+
+Novi javni prostor se dodaje ovako:
+
+1. Raspored, namještaj i mjesta u `alati_izrade/lokali_plan.py`, pa `python3 alati_izrade/mjesta.py`.
+2. Model kao `lok_ime()` u `lokali.py`, `prodavnice.py` ili `market.py`, pa `novo.py lok_ime` i `manje.py lok_ime.glb`. Model mora da postoji prije nego što se igra pokrene, jer ga ona traži čim je u rasporedu.
+3. Svjetlo: `bash alati_izrade/peci_zgrade.sh "lok_ime lok_ime"`. Radi se poslije svake izmjene modela, jedan po jedan prostor. Dok traje ne pokreće se proba igre, jer nema dovoljno memorije na grafičkoj.
+4. Proba: `node alati_izrade/proba_lokal.cjs ime`, a za sva mjesta `node alati_izrade/proba_lokal.cjs ime mjesta bez`.
 
 Uz svaki prostor se pripremaju i pokreti: penjanje i silazak stepenicama, otvaranje vrata, sandučića i lifta, sjedanje, ležanje i rad na svakom upisanom mjestu. Provjeravaju se na probnim slikama, a ne kroz novi ekran u igri.
 

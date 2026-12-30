@@ -24,7 +24,7 @@ def krak(P): return (P["n"] - 1) * GAZ
 
 for k, P in ULAZ.items():                   # ---- ulazi
     s = f"ulaz_{k}"; (x0, x1), (a, b), zs = P["x"], P["sx"], P["zs"]; zl = zs - krak(P); zb = zl - P["odm"]; P.update(zl=zl, zb=zb, xm=(a + b) / 2); m = P["xm"]; u = P["vrata"]
-    SOBE[s] = (x0, zb, x1, FZ1); PAKET[s] = f"zgrada_{k}"; VRATA[s] = dict(osa="z", na=FZ1, a=u - 1.0, b=u, deb=.25, sarka="a", ka=-1, sobe=(s, s)); OGRADA += [(u - 2.2, FZ1 + .25, u - 1.0, FZ1 + 1), (u + 1.0, FZ1 + .25, u + 2.2, FZ1 + 1)]
+    SOBE[s] = (x0, zb, x1, FZ1); PAKET[s] = f"zgrada_{k}"; VRATA[s] = dict(osa="z", na=FZ1, a=u - 1.0, b=u, deb=.25, sarka="a", ka=-1, sobe=(s, s)); OGRADA += [(u - 2.2, FZ1 + .25, u - 1.0, FZ1 + 1), (u + 1.0, FZ1 + .25, u + 2.2, FZ1 + 1), (u - 1.0, FZ1 + .6, u + 1.0, FZ1 + 1)]
     ZID += [("z", FZ1, .25, x0 - .25, x1 + .25), ("z", zb - .25, .25, x0 - .25, x1 + .25), ("x", x0 - .25, .25, zb, FZ1), ("x", x1, .25, zb, FZ1)]
     y = P["dig"] / 2; RAMPE += [(m + .1, zl, b, zs, y, 0), (m, zb, b, zl, y, y)]                    # x0, z0, x1, z1, visina na z0, na z1
     PREPREKE.append((m - .06, zl + .02, m + .06, zs - .10, 1.0))

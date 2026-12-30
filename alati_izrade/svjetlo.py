@@ -37,7 +37,11 @@ for _n, _q in _L.items(): LAMPE[_n] = _q[0]; JOS[_n] = _q[1:]
 for _k in "abc": PAKETI[f"zgrada_{_k}"] = (f"ulaz_{_k}", f"sprat_{_k}", f"sprat_{_k}_st"); GLB[f"zgrada_{_k}"] = (f"svijet/zgrada_{_k}.glb",); VEL.update({f"ulaz_{_k}": 2048, f"sprat_{_k}": 1024, f"sprat_{_k}_st": 1024})
 PAKETI["stan_g1"] = ("g1_soba", "g1_kuh", "g1_kup"); GLB["stan_g1"] = ("svijet/stan_g1.glb",); VEL.update(g1_soba=2048, g1_kuh=2048, g1_kup=1024)
 for _k in "abc": SAKRIJ[f"ulaz_{_k}"] = ("van_s3", f"sprat_{_k}", f"sprat_{_k}_st", f"sprat_{_k}_sitno"); SAKRIJ[f"sprat_{_k}"] = SAKRIJ[f"sprat_{_k}_st"] = ("van_u1", "van_u2", "van_u3", f"ulaz_{_k}", f"ulaz_{_k}_sitno")
-UNUTRA = lambda paket: paket[:7] == "zgrada_" or paket[:5] == "stan_"
+import lokali_plan as LP
+for _s in LP.LOKALI.values():
+    _s = _s["soba"]; PAKETI[_s] = tuple(n for n in LP.SOBE if LP.PAKET[n] == _s); GLB[_s] = (f"svijet/{_s}.glb",)
+for _n, _q in LP.LAMPE.items(): LAMPE[_n] = _q[0]; JOS[_n] = _q[1:]; VEL[_n] = LP.VEL[_n]
+UNUTRA = lambda paket: paket[:7] == "zgrada_" or paket[:5] == "stan_" or paket[:4] == "lok_"
 OUT = "svijet/svjetlo"; os.makedirs(OUT, exist_ok=True)
 
 
@@ -57,8 +61,8 @@ def okolina(bpy, s, C, paket):
     def ploca(p, b, n):
         me = bpy.data.meshes.new(n); me.from_pydata([C(*q) for q in p], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new(n, me); s.collection.objects.link(o); m = bpy.data.materials.new(n); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*b, 1); m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1; me.materials.append(m)
     y = -6.75 if paket == "stan_g1" else 0
-    for zf, zb in ([(100.25, None)] if paket[:5] == "stan_" else [(60.25, 50.2), (None, 73.8)]):
-        if zf: ploca([(110, y - .02, zf), (180, y - .02, zf), (180, y - .02, zf + 16), (110, y - .02, zf + 16)], (.38, .36, .34), "van_u1"); ploca([(110, y, zf + 16), (180, y, zf + 16), (180, y + 11, zf + 16), (110, y + 11, zf + 16)], (.55, .48, .40), "van_u2")
+    for zf, zb in ([(LP.FL + LP.DEB, None)] if paket[:4] == "lok_" else [(100.25, None)] if paket[:5] == "stan_" else [(60.25, 50.2), (None, 73.8)]):
+        if zf: ploca([(110, y - .02, zf), (260, y - .02, zf), (260, y - .02, zf + 16), (110, y - .02, zf + 16)], (.38, .36, .34), "van_u1"); ploca([(110, y, zf + 16), (260, y, zf + 16), (260, y + 11, zf + 16), (110, y + 11, zf + 16)], (.55, .48, .40), "van_u2")
         if zb: ploca([(110, y - .5, zb - 9), (180, y - .5, zb - 9), (180, y + 6, zb - 9), (110, y + 6, zb - 9)], (.50, .46, .40), "van_u3" if zf else "van_s3")
 
 
@@ -85,12 +89,12 @@ def scena(paket="kuca"):
         if PAKET.get(soba) != paket: continue
         l = bpy.data.lights.new("p", "AREA"); l.shape = "RECTANGLE"; l.size = b - a; l.size_y = vrh - dno; l.cycles.is_portal = True; o = bpy.data.objects.new("p", l); s.collection.objects.link(o); van = 1 if na > 1 and osa == "z" or osa == "x" and paket == "kuca" and na > 1 else -1; q = na + van * .20 * (soba != "koliba"); o.location = C((a + b) / 2, (dno + vrh) / 2, q) if osa == "z" else C(q, (dno + vrh) / 2, (a + b) / 2)
         o.rotation_euler = Vector(C(0, 0, van) if osa == "z" else C(van, 0, 0)).to_track_quat("Z", "Y").to_euler()
-    for x, y, z, sx, sy, van in ZP.PORTALI.get(paket, ()):
+    for x, y, z, sx, sy, van in {**ZP.PORTALI, **LP.PORTALI}.get(paket, ()):
         l = bpy.data.lights.new("p", "AREA"); l.shape = "RECTANGLE"; l.size = sx; l.size_y = sy; l.cycles.is_portal = True; o = bpy.data.objects.new("p", l); s.collection.objects.link(o); o.location = C(x, y, z); o.rotation_euler = Vector(C(0, 0, van)).to_track_quat("Z", "Y").to_euler()
     if UNUTRA(paket): okolina(bpy, s, C, paket)
 
     def vrsta(v, soba=None):
-        bg.inputs[1].default_value = 1 if v in ("nebo", "dan", "uzivo") else 0; so.hide_render = v not in ("sunce", "dan", "uzivo") or paket == "zgrada_c"
+        bg.inputs[1].default_value = 1 if v in ("nebo", "dan", "uzivo") else 0; so.hide_render = v not in ("sunce", "dan", "uzivo") or paket == "zgrada_c" or paket[4:] in LP.LOKALI and LP.LOKALI[paket[4:]]["st"] == "j"          # juzna strana ulice: izlozi gledaju na sjever, sunce ne ulazi
         for n, o in LS.items(): o.hide_render = not (v == "nocna" and n == "nocna" or v == "lampa" and n == soba or v == "jos" and n.startswith(f"{soba}+") or v in ("sve", "uzivo") and n != "nocna")
     return bpy, s, vrsta, C, Vector
 
@@ -112,7 +116,7 @@ def slike(mapa, paket="kuca"):
     cd = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cd); s.collection.objects.link(co); s.camera = co; cd.clip_start = .02
     if paket == "grad": s.cycles.samples = 24
     if os.environ.get("VELIKO"): s.cycles.samples = 64; s.render.resolution_x, s.render.resolution_y = 1280, 720
-    for n, (p, t, f) in (POGLED if paket == "kuca" else {**POGLED2, **POGLED3}[paket]).items():
+    for n, (p, t, f) in (POGLED if paket == "kuca" else {**POGLED2, **POGLED3, **LP.SLIKE}[paket]).items():
         if len(sys.argv) > 4 and not any(k in n for k in sys.argv[4:]): continue
         t0 = time.time(); vrsta("uzivo" if UNUTRA(paket) else "dan"); [setattr(q, "hide_render", q.name in SAKRIJ.get({"soba": "bol_soba", "ord1": "bol_soba", "ord2": "bol_soba", "balk": "balkon", "dvor": "bol_vani"}.get(n[:4]), ())) for q in bpy.data.objects if q.type == "MESH" and q.name.startswith("bol_")]; vn = "dvo" in n or "ispred" in n or "balkon" in n; s.view_settings.exposure = float(os.environ.get("EKSP", -.6)) if vn else float(os.environ.get("EKSP", .35)) if UNUTRA(paket) else 1.0; [setattr(q, "hide_render", q.name.startswith("sprat_") and "_br" in q.name and not q.name.endswith("_br2")) for q in bpy.data.objects if q.type == "MESH" and "_br" in q.name]; [setattr(q, "hide_render", q.name in SAKRIJ[f"{'ulaz' if n[0] == 'u' else 'sprat'}_{paket[-1]}"]) for q in bpy.data.objects if q.type == "MESH" and paket[:7] == "zgrada_" and q.name.split("_")[0] in ("van", "ulaz", "sprat") and "_br" not in q.name]; [setattr(q, "hide_render", False) for q in bpy.data.objects if q.name.startswith("krilo_") and UNUTRA(paket)]; co.location = C(*p); co.rotation_euler = (Vector(C(*t)) - Vector(C(*p))).to_track_quat("-Z", "Y").to_euler(); cd.angle = math.radians(f)
         s.render.filepath = os.path.abspath(f"{mapa}/{n}.png"); bpy.ops.render.render(write_still=True); print(n, round(time.time() - t0, 1), "s", flush=True)
@@ -122,7 +126,7 @@ TMP = "alati/skinuto/svjetlo"
 
 
 def peci(spp, sobe):
-    os.makedirs(TMP, exist_ok=True); [os.remove(f"{TMP}/{q}") for q in os.listdir(TMP) if q.endswith(".npy")]; sobe = sobe or list(VEL)
+    sobe = sobe or list(VEL); os.makedirs(TMP, exist_ok=True); [os.remove(f"{TMP}/{q}") for q in os.listdir(TMP) if q.endswith(".npy") and q.rsplit("-", 1)[0] in sobe]          # samo svoje: drugo pecenje moze jos da radi
     for p, L in PAKETI.items():
         if set(L) & set(sobe): peci_paket(spp, p, [n for n in L if n in sobe])
     cisti(None, sobe)

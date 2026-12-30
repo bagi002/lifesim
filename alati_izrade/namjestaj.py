@@ -140,9 +140,9 @@ def stocic(w=.80, d=.80, h=.75, m=None, noge=None):       # sredina stola je u (
     m = m or SMR; noge = noge or m; kutija(0, h - .028, 0, w, .028, d, m, bev=.006); kutija(0, h - .095, 0, w - .12, .068, d - .12, noge, bev=.003); [valjak(a * (w / 2 - .06), 0, b * (d / 2 - .06), .018, h - .03, noge, r2=.026, seg=16) for a in (-1, 1) for b in (-1, 1)]
 
 
-def laptop(otvoren=1.9):                    # stoji na y=0, ekran ka +z
+def laptop(otvoren=1.9, sl=None):                    # stoji na y=0, ekran ka +z
     kutija(0, 0, .11, .33, .016, .22, SIVP, bev=.004); kutija(0, .0162, .085, .29, .001, .10, CRP, bev=0); kutija(0, .0162, .175, .10, .001, .06, mat("n_ploca", (.36, .37, .38), .5), bev=0); a = otvoren - PI / 2; q = lambda u, v, w=0: (u, .014 + v * math.cos(a) + w * math.sin(a), 0 - v * math.sin(a) + w * math.cos(a))
-    p = q(0, .11); o = novo("k", C(*p), (-a, 0, 0), (.33, .010, .22)); zavrsi(o, SIVP, 1, .003); rv([q(-.152, .014, .0056), q(.152, .014, .0056), q(.152, .208, .0056), q(-.152, .208, .0056)], (0, .2, 1), EKR, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    p = q(0, .11); o = novo("k", C(*p), (-a, 0, 0), (.33, .010, .22)); zavrsi(o, SIVP, 1, .003); rv([q(-.152, .014, .0056), q(.152, .014, .0056), q(.152, .208, .0056), q(-.152, .208, .0056)], (0, .2, 1), sl or EKR, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
 # ---- kuhinja

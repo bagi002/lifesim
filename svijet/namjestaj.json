@@ -1,0 +1,874 @@
+{
+"kauc1": {
+"ime": "Dvosed",
+"vrsta": "kauc",
+"klasa": 1,
+"cijena": 18900,
+"zid": 1,
+"mjere": [
+-0.76,
+0.01,
+0.76,
+0.83,
+0.808
+],
+"sjedi": [
+[
+-0.32,
+0.47,
+0.44
+],
+[
+0.32,
+0.47,
+0.44
+]
+],
+"lezi": null
+},
+"kauc2": {
+"ime": "Trosed Lipa",
+"vrsta": "kauc",
+"klasa": 2,
+"cijena": 54900,
+"zid": 1,
+"mjere": [
+-1.05,
+0.01,
+1.05,
+0.91,
+0.865
+],
+"sjedi": [
+[
+-0.58,
+0.5,
+0.45
+],
+[
+0,
+0.5,
+0.45
+],
+[
+0.58,
+0.5,
+0.45
+]
+],
+"lezi": null
+},
+"kauc3": {
+"ime": "Kožni trosed",
+"vrsta": "kauc",
+"klasa": 3,
+"cijena": 139900,
+"zid": 1,
+"mjere": [
+-1.01,
+0.003,
+1.01,
+0.917,
+0.793
+],
+"sjedi": [
+[
+-0.45,
+0.47,
+0.44
+],
+[
+0.45,
+0.47,
+0.44
+]
+],
+"lezi": null
+},
+"ugaona": {
+"ime": "Ugaona garnitura",
+"vrsta": "kauc",
+"klasa": 2,
+"cijena": 79900,
+"zid": 1,
+"mjere": [
+-1.225,
+-0.01,
+1.225,
+1.635,
+0.86
+],
+"sjedi": [
+[
+-0.7,
+0.5,
+0.45
+],
+[
+0,
+0.5,
+0.45
+],
+[
+0.78,
+0.55,
+0.45
+]
+],
+"lezi": [
+0.7,
+0.85,
+0.45
+]
+},
+"fotelja1": {
+"ime": "Fotelja",
+"vrsta": "fotelja",
+"klasa": 1,
+"cijena": 12900,
+"zid": 1,
+"mjere": [
+-0.41,
+0.01,
+0.41,
+0.81,
+0.828
+],
+"sjedi": [
+[
+0,
+0.46,
+0.44
+]
+],
+"lezi": null
+},
+"fotelja2": {
+"ime": "Fotelja od kože",
+"vrsta": "fotelja",
+"klasa": 2,
+"cijena": 32900,
+"zid": 1,
+"mjere": [
+-0.345,
+0.0,
+0.345,
+0.83,
+0.86
+],
+"sjedi": [
+[
+0,
+0.42,
+0.43
+]
+],
+"lezi": null
+},
+"fotelja3": {
+"ime": "Okretna fotelja",
+"vrsta": "fotelja",
+"klasa": 3,
+"cijena": 68900,
+"zid": 1,
+"mjere": [
+-0.401,
+0.002,
+0.401,
+0.948,
+0.93
+],
+"sjedi": [
+[
+0,
+0.44,
+0.43
+]
+],
+"lezi": null
+},
+"krevet1": {
+"ime": "Krevet 90",
+"vrsta": "krevet",
+"klasa": 1,
+"cijena": 16900,
+"zid": 1,
+"mjere": [
+-0.54,
+-0.0,
+0.526,
+2.066,
+0.72
+],
+"sjedi": [
+[
+0.35,
+1.2,
+0.42
+]
+],
+"lezi": [
+0,
+1.0,
+0.42
+]
+},
+"krevet2": {
+"ime": "Krevet 140",
+"vrsta": "krevet",
+"klasa": 2,
+"cijena": 38900,
+"zid": 1,
+"mjere": [
+-0.792,
+-0.0,
+0.772,
+2.08,
+0.98
+],
+"sjedi": [
+[
+0.6,
+1.2,
+0.47
+]
+],
+"lezi": [
+-0.32,
+1.0,
+0.47
+]
+},
+"krevet3": {
+"ime": "Krevet 180 sa uzglavljem",
+"vrsta": "krevet",
+"klasa": 3,
+"cijena": 98900,
+"zid": 1,
+"mjere": [
+-1.01,
+-0.02,
+1.01,
+2.146,
+1.32
+],
+"sjedi": [
+[
+0.8,
+1.2,
+0.54
+]
+],
+"lezi": [
+-0.42,
+1.02,
+0.54
+]
+},
+"nocni1": {
+"ime": "Noćni ormarić",
+"vrsta": "nocni",
+"klasa": 1,
+"cijena": 4900,
+"zid": 1,
+"mjere": [
+-0.21,
+-0.003,
+0.21,
+0.413,
+0.5
+],
+"sjedi": [],
+"lezi": null
+},
+"nocni2": {
+"ime": "Noćni ormarić, orah",
+"vrsta": "nocni",
+"klasa": 2,
+"cijena": 9900,
+"zid": 1,
+"mjere": [
+-0.25,
+-0.005,
+0.25,
+0.423,
+0.54
+],
+"sjedi": [],
+"lezi": null
+},
+"nocni3": {
+"ime": "Klasični ormarić",
+"vrsta": "nocni",
+"klasa": 3,
+"cijena": 21900,
+"zid": 1,
+"mjere": [
+-0.251,
+0.032,
+0.251,
+0.408,
+0.62
+],
+"sjedi": [],
+"lezi": null
+},
+"ormar1": {
+"ime": "Ormar sa dva krila",
+"vrsta": "ormar",
+"klasa": 1,
+"cijena": 19900,
+"zid": 1,
+"mjere": [
+-0.675,
+-0.0,
+0.675,
+0.622,
+2.1
+],
+"sjedi": [],
+"lezi": null
+},
+"ormar2": {
+"ime": "Klizni ormar",
+"vrsta": "ormar",
+"klasa": 2,
+"cijena": 57900,
+"zid": 1,
+"mjere": [
+-0.957,
+0.005,
+0.957,
+0.64,
+2.2
+],
+"sjedi": [],
+"lezi": null
+},
+"ormar3": {
+"ime": "Ormar od oraha",
+"vrsta": "ormar",
+"klasa": 3,
+"cijena": 129900,
+"zid": 1,
+"mjere": [
+-1.15,
+-0.0,
+1.15,
+0.67,
+2.3
+],
+"sjedi": [],
+"lezi": null
+},
+"komoda1": {
+"ime": "Komoda",
+"vrsta": "komoda",
+"klasa": 1,
+"cijena": 11900,
+"zid": 1,
+"mjere": [
+-0.46,
+-0.005,
+0.46,
+0.473,
+0.82
+],
+"sjedi": [],
+"lezi": null
+},
+"komoda2": {
+"ime": "Komoda sa policama",
+"vrsta": "komoda",
+"klasa": 2,
+"cijena": 26900,
+"zid": 1,
+"mjere": [
+-0.431,
+0.036,
+0.431,
+0.404,
+1.42
+],
+"sjedi": [],
+"lezi": null
+},
+"komoda3": {
+"ime": "Niska komoda",
+"vrsta": "komoda",
+"klasa": 3,
+"cijena": 58900,
+"zid": 1,
+"mjere": [
+-0.9,
+0.048,
+0.9,
+0.432,
+0.502
+],
+"sjedi": [],
+"lezi": null
+},
+"polica1": {
+"ime": "Polica",
+"vrsta": "polica",
+"klasa": 1,
+"cijena": 7900,
+"zid": 1,
+"mjere": [
+-0.45,
+-0.0,
+0.45,
+0.32,
+1.85
+],
+"sjedi": [],
+"lezi": null
+},
+"polica2": {
+"ime": "Metalna polica",
+"vrsta": "polica",
+"klasa": 2,
+"cijena": 18900,
+"zid": 1,
+"mjere": [
+-0.474,
+0.003,
+0.474,
+0.437,
+1.85
+],
+"sjedi": [],
+"lezi": null
+},
+"polica3": {
+"ime": "Kredenac",
+"vrsta": "polica",
+"klasa": 3,
+"cijena": 89900,
+"zid": 1,
+"mjere": [
+-0.973,
+0.003,
+0.973,
+0.647,
+2.15
+],
+"sjedi": [],
+"lezi": null
+},
+"sto1": {
+"ime": "Kuhinjski sto",
+"vrsta": "sto",
+"klasa": 1,
+"cijena": 8900,
+"zid": 0,
+"mjere": [
+-0.4,
+-0.4,
+0.4,
+0.4,
+0.75
+],
+"sjedi": [],
+"lezi": null
+},
+"sto2": {
+"ime": "Trpezarijski sto",
+"vrsta": "sto",
+"klasa": 2,
+"cijena": 34900,
+"zid": 0,
+"mjere": [
+-0.8,
+-0.45,
+0.8,
+0.45,
+0.75
+],
+"sjedi": [],
+"lezi": null
+},
+"sto3": {
+"ime": "Okrugli sto",
+"vrsta": "sto",
+"klasa": 3,
+"cijena": 74900,
+"zid": 0,
+"mjere": [
+-0.529,
+-0.529,
+0.529,
+0.529,
+0.76
+],
+"sjedi": [],
+"lezi": null
+},
+"stolica1": {
+"ime": "Drvena stolica",
+"vrsta": "stolica",
+"klasa": 1,
+"cijena": 3900,
+"zid": 0,
+"mjere": [
+-0.203,
+-0.254,
+0.203,
+0.254,
+0.9
+],
+"sjedi": [
+[
+0,
+0,
+0.46
+]
+],
+"lezi": null
+},
+"stolica2": {
+"ime": "Bečka stolica",
+"vrsta": "stolica",
+"klasa": 2,
+"cijena": 9900,
+"zid": 0,
+"mjere": [
+-0.205,
+-0.279,
+0.205,
+0.205,
+0.938
+],
+"sjedi": [
+[
+0,
+0,
+0.46
+]
+],
+"lezi": null
+},
+"stolica3": {
+"ime": "Kožna stolica",
+"vrsta": "stolica",
+"klasa": 3,
+"cijena": 19900,
+"zid": 0,
+"mjere": [
+-0.218,
+-0.29,
+0.218,
+0.29,
+0.98
+],
+"sjedi": [
+[
+0,
+0,
+0.48
+]
+],
+"lezi": null
+},
+"niski1": {
+"ime": "Niski sto",
+"vrsta": "niski",
+"klasa": 1,
+"cijena": 5900,
+"zid": 0,
+"mjere": [
+-0.45,
+-0.25,
+0.45,
+0.25,
+0.42
+],
+"sjedi": [],
+"lezi": null
+},
+"niski2": {
+"ime": "Niski sto, kamen",
+"vrsta": "niski",
+"klasa": 2,
+"cijena": 21900,
+"zid": 0,
+"mjere": [
+-0.55,
+-0.275,
+0.55,
+0.275,
+0.357
+],
+"sjedi": [],
+"lezi": null
+},
+"niski3": {
+"ime": "Stakleni sto",
+"vrsta": "niski",
+"klasa": 3,
+"cijena": 39900,
+"zid": 0,
+"mjere": [
+-0.42,
+-0.42,
+0.42,
+0.42,
+0.42
+],
+"sjedi": [],
+"lezi": null
+},
+"radni1": {
+"ime": "Radni sto",
+"vrsta": "radni",
+"klasa": 1,
+"cijena": 9900,
+"zid": 1,
+"mjere": [
+-0.6,
+-0.0,
+0.6,
+0.6,
+0.75
+],
+"sjedi": [],
+"lezi": null
+},
+"radni2": {
+"ime": "Radni sto, orah",
+"vrsta": "radni",
+"klasa": 2,
+"cijena": 24900,
+"zid": 1,
+"mjere": [
+-0.725,
+-0.0,
+0.725,
+0.68,
+0.75
+],
+"sjedi": [],
+"lezi": null
+},
+"radni3": {
+"ime": "Pisaći sto",
+"vrsta": "radni",
+"klasa": 3,
+"cijena": 82900,
+"zid": 1,
+"mjere": [
+-0.8,
+-0.0,
+0.8,
+0.76,
+0.762
+],
+"sjedi": [],
+"lezi": null
+},
+"rstolica1": {
+"ime": "Radna stolica",
+"vrsta": "rstolica",
+"klasa": 1,
+"cijena": 8900,
+"zid": 0,
+"mjere": [
+-0.305,
+-0.304,
+0.305,
+0.295,
+0.99
+],
+"sjedi": [
+[
+0,
+0,
+0.47
+]
+],
+"lezi": null
+},
+"rstolica2": {
+"ime": "Radna stolica, koža",
+"vrsta": "rstolica",
+"klasa": 2,
+"cijena": 23900,
+"zid": 0,
+"mjere": [
+-0.305,
+-0.304,
+0.305,
+0.295,
+0.994
+],
+"sjedi": [
+[
+0,
+0,
+0.47
+]
+],
+"lezi": null
+},
+"lampa1": {
+"ime": "Podna lampa",
+"vrsta": "lampa",
+"klasa": 1,
+"cijena": 4900,
+"zid": 0,
+"mjere": [
+-0.2,
+-0.2,
+0.2,
+0.2,
+1.62
+],
+"sjedi": [],
+"lezi": null
+},
+"lampa2": {
+"ime": "Lampa na tri noge",
+"vrsta": "lampa",
+"klasa": 2,
+"cijena": 12900,
+"zid": 0,
+"mjere": [
+-0.27,
+-0.313,
+0.277,
+0.23,
+1.5
+],
+"sjedi": [],
+"lezi": null
+},
+"lampa3": {
+"ime": "Lučna lampa",
+"vrsta": "lampa",
+"klasa": 3,
+"cijena": 34900,
+"zid": 0,
+"mjere": [
+-0.16,
+-0.18,
+1.21,
+0.18,
+1.979
+],
+"sjedi": [],
+"lezi": null
+},
+"stona1": {
+"ime": "Stona lampa",
+"vrsta": "lampa",
+"klasa": 1,
+"cijena": 2900,
+"zid": 0,
+"mjere": [
+-0.075,
+-0.103,
+0.075,
+0.204,
+0.463
+],
+"sjedi": [],
+"lezi": null
+},
+"stona2": {
+"ime": "Noćna lampa",
+"vrsta": "lampa",
+"klasa": 1,
+"cijena": 2400,
+"zid": 0,
+"mjere": [
+-0.105,
+-0.105,
+0.105,
+0.105,
+0.32
+],
+"sjedi": [],
+"lezi": null
+},
+"tepih1": {
+"ime": "Tepih na pruge",
+"vrsta": "tepih",
+"klasa": 1,
+"cijena": 5900,
+"zid": 0,
+"mjere": [
+-0.8,
+-1.138,
+0.8,
+1.138,
+0.007
+],
+"sjedi": [],
+"lezi": null
+},
+"tepih2": {
+"ime": "Tepih",
+"vrsta": "tepih",
+"klasa": 2,
+"cijena": 15900,
+"zid": 0,
+"mjere": [
+-0.9,
+-1.338,
+0.9,
+1.338,
+0.008
+],
+"sjedi": [],
+"lezi": null
+},
+"tepih3": {
+"ime": "Ručni tepih",
+"vrsta": "tepih",
+"klasa": 3,
+"cijena": 49900,
+"zid": 0,
+"mjere": [
+-1.1,
+-1.538,
+1.1,
+1.538,
+0.01
+],
+"sjedi": [],
+"lezi": null
+},
+"ogledalo": {
+"ime": "Ogledalo",
+"vrsta": "ogledalo",
+"klasa": 2,
+"cijena": 14900,
+"zid": 0,
+"mjere": [
+-0.31,
+-0.412,
+0.31,
+0.101,
+1.717
+],
+"sjedi": [],
+"lezi": null
+},
+"biljka": {
+"ime": "Sobna biljka",
+"vrsta": "biljka",
+"klasa": 1,
+"cijena": 3900,
+"zid": 0,
+"mjere": [
+-0.474,
+-0.378,
+0.58,
+0.453,
+1.15
+],
+"sjedi": [],
+"lezi": null
+}
+}

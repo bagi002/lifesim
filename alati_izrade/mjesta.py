@@ -6,6 +6,7 @@ Uglovi (ry) su u stepenima: 0 gleda ka dvoristu (+z), 90 ka desno (+x), 180 ka k
 import math
 import grad_plan as GR
 import zgrade_plan as ZP
+import lokali_plan as LP
 VIS = 2.6
 SOBE = {                                    # x0, z0, x1, z1
     "dnevna": (0, 0, 5.6, 5.2), "hodnik": (5.72, 2.4, 8.0, 5.2), "kupatilo": (5.72, 0, 8.0, 2.28), "spavaca": (8.12, 0, 12.6, 5.2),
@@ -37,7 +38,7 @@ SOBE_IMENA = {
     "baka_kuh": ["bakina kuhinja", "bakina kuhinja", "kod bake", "kod bake", "kuhinja"], "baka_dvor": ["bakino dvorište", "bakino dvorište", "ispred bakine kuće", "ispred bakine kuće", "dvorište", "napolju", "vani"],
     "ulica": ["ulica", "grad", "na ulici", "napolju", "vani"],
 }
-SOBE.update(ZP.SOBE); PAKET.update(ZP.PAKET); SOBE_IMENA.update({n: [] for n in ZP.SOBE}); KA.update({n: n for n in ZP.SOBE})
+for _P in (ZP, LP): SOBE.update(_P.SOBE); PAKET.update(_P.PAKET); SOBE_IMENA.update({n: [] for n in _P.SOBE}); KA.update({n: n for n in _P.SOBE})
 # ime: (zid, duz zida od, do, sarka na strani, otvara se ka, sobe)  zid: ('x', x) ili ('z', z)
 VRATA = {
     "ulazna": dict(osa="z", na=5.2, a=6.43, b=7.29, deb=.25, sarka="a", ka=-1, sobe=("hodnik", "dvoriste")),
@@ -52,7 +53,7 @@ VRATA = {
     "prodavnica": dict(osa="z", na=6.0, a=54.6, b=55.6, deb=.25, sarka="a", ka=-1, sobe=("prodavnica", "prod_ispred")),
     "baka": dict(osa="z", na=4.4, a=93.4, b=94.3, deb=.25, sarka="b", ka=-1, sobe=("baka_kuh", "baka_dvor")),
 }
-VRATA.update(ZP.VRATA)
+VRATA.update(ZP.VRATA); VRATA.update(LP.VRATA)
 VRATA_IMENA = {"ulazna": ["ulazna vrata", "vrata od kuće", "vrata kuće", "ulaz"], "dnevna": ["vrata dnevne", "vrata dnevne sobe"], "spavaca": ["vrata spavaće", "vrata spavaće sobe"],
                "kupatilo": ["vrata kupatila", "vrata od kupatila"], "koliba": ["vrata kolibe", "vrata od kolibe"], "bol_soba": ["vrata bolničke sobe", "vrata sobe"], "ordinacija": ["vrata ordinacije"], "balkon": ["vrata balkona", "balkonska vrata"], "bolnica": ["vrata bolnice", "ulaz bolnice"], "prodavnica": ["vrata prodavnice", "ulaz prodavnice"], "baka": ["vrata bakine kuće", "vrata kuhinje"]}
 PROZORI = {                                 # osa, na, a, b, dno, vrh, soba
@@ -206,7 +207,7 @@ MJESTA = {
     "sredina_baka_dvor": _s("baka_dvor", 93.2, 8.6, 0, 0, "sredina dvorišta", tip="stoji"),
     "baka_kapija": _s("baka_dvor", 93.85, 11.7, 0, 0, "kapija", "ograda", tip="stoji", ruke=.9),
 }
-MJESTA.update(GR.mjesta(_s)); MJESTA.update(ZP.mjesta(_s))
+MJESTA.update(GR.mjesta(_s)); MJESTA.update(ZP.mjesta(_s)); MJESTA.update(LP.mjesta(_s))
 AUTO_IMENA = {"vozac": ["vozačko mjesto", "za volan", "za volanom", "vozač"], "suvozac": ["suvozačko mjesto", "mjesto suvozača", "suvozač", "naprijed u autu", "u autu", "auto"], "pozadi_l": ["zadnje sjedište", "pozadi u autu", "pozadi", "iza vozača"], "pozadi_d": ["pozadi desno", "iza suvozača"]}
 
 
@@ -244,7 +245,7 @@ PREPREKE = [
     (93.46, 0, 94.8, .70, .90), (94.40, .70, 94.8, 1.95, .45), (90.0, 0, 91.45, .76, 1.88), (91.05, 0, 93.12, .64, .92), (91.70, 2.22, 93.0, 3.02, .77), (91.78, 1.70, 92.24, 2.18, .9), (92.46, 1.70, 92.92, 2.18, .9), (91.78, 3.06, 92.24, 3.54, .9), (92.46, 3.06, 92.92, 3.54, .9), (90.0, 2.0, 90.80, 3.90, .82),
     (90.42, 4.65, 92.18, 5.2, .82), (89.52, 5.92, 89.68, 6.08, 2.6), (92.62, 5.92, 92.78, 6.08, 2.6), (95.22, 5.92, 95.38, 6.08, 2.6), (89.9, 5.75, 90.3, 6.2, .42), (92.0, 5.75, 92.4, 6.2, .42), (85.0, 8.2, 85.4, 8.6, 2), (102.0, 9.2, 102.4, 9.6, 2), (82, 12.4, 93.2, 12.6, .95), (94.5, 12.4, 104, 12.6, .95),
 ]
-PREPREKE += GR.prepreke() + ZP.PREPREKE
+PREPREKE += GR.prepreke() + ZP.PREPREKE + LP.PREPREKE
 AUTO_PREPREKA = {so: (x - (AUTO["d"] if ry else AUTO["s"]) / 2, z - (AUTO["s"] if ry else AUTO["d"]) / 2, x + (AUTO["d"] if ry else AUTO["s"]) / 2, z + (AUTO["s"] if ry else AUTO["d"]) / 2, 1.45) for so, (x, z, ry) in AUTO["stoji"].items() if so != "auto"}      # vazi samo dok je auto tu
 # Vozilo hitne: gdje stoji (sredina, visina puta, ugao), i kud se u njega ulazi. Vrata su mu sa desne strane, ka dvoristu.
 HITNA = {"baka_dvor": dict(mj=(94.22, -.13, 14.92, -90), vrata=(94.0, 13.42), unutra=(94.0, 14.62))}
@@ -266,12 +267,12 @@ _zid("z", -.25, .25, 29.75, 42.25); _zid("z", 5.8, .25, 29.75, 42.25); _zid("x",
 _zid("z", -.25, .25, 49.75, 58.25); _zid("z", 6.0, .25, 49.75, 58.25); _zid("x", 49.75, .25, -.25, 6.25); _zid("x", 58.0, .25, -.25, 6.25)
 _zid("z", -.25, .25, 89.75, 95.05); _zid("z", 4.4, .25, 86.6, 95.05); _zid("x", 89.75, .25, -.25, 4.65); _zid("x", 94.8, .25, -.25, 4.65)
 _zid("z", 8.5, .1, 15.5, 18.9); _zid("z", 11.6, .1, 15.5, 18.9); _zid("x", 15.5, .1, 8.5, 11.7); _zid("x", 18.8, .1, 8.5, 11.7)
-_SV = {**VRATA, **ZP.LIFT, **{f'ulaz_{k}': {**VRATA[f'ulaz_{k}'], 'b': P['vrata'] + 1.0} for k, P in ZP.ULAZ.items()}}          # ulazna vrata imaju dva krila
+_SV = {**VRATA, **ZP.LIFT, **{f'ulaz_{k}': {**VRATA[f'ulaz_{k}'], 'b': P['vrata'] + 1.0} for k, P in ZP.ULAZ.items()}, **{q['soba']: {**VRATA[q['soba']], 'b': q['v'] + q['pol']} for q in LP.LOKALI.values()}}          # ulazna vrata imaju dva krila
 VRATA_M, VRATA = VRATA, _SV
-for _q in ZP.ZID: _zid(*_q)
+for _q in ZP.ZID + LP.ZID: _zid(*_q)
 VRATA = VRATA_M
 
 if __name__ == "__main__":
     import json, os
-    json.dump(dict(sobe={**SOBE, **ZP.KABINE}, vrata=_SV, prozori=PROZORI, mjesta=MJESTA, ormari={**ORMARI, **ZP.ORMARI}, prepreke=PREPREKE, zidovi=ZIDOVI, vis=VIS, paket=PAKET, vani=VANI, nivo=NIVO, auto=AUTO, ograda=GR.ograda() + ZP.OGRADA, rampe=ZP.RAMPE, pogled=ZP.POGLED, ulazi={k: dict(xm=P['xm'], zl=P['zl'], zb=P['zb'], dig=P['dig'], u=P['vrata'], sx=P['sx']) for k, P in ZP.ULAZ.items()}, spratovi={k: dict(xm=P['xm'], zl=P['zl'], zb=P['zb'], zs=P['zs'], sx=P['sx'], spratova=P['spratova'], prvi=P['prvi'], dig=P['dig'], stanova=len(P['vrata'])) for k, P in ZP.SPRAT.items()}, zgrade=GR.ZGRADE, lampe_ulice=[(x, GR.Z_LAMPA_S) for x in GR.LAMPE_S] + [(x, GR.Z_LAMPA_J) for x in GR.LAMPE_J]), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../svijet/mjesta.json"), "w"), ensure_ascii=False)
+    json.dump(dict(sobe={**SOBE, **ZP.KABINE}, vrata=_SV, prozori=PROZORI, mjesta=MJESTA, ormari={**ORMARI, **ZP.ORMARI, **LP.ORMARI}, prepreke=PREPREKE, zidovi=ZIDOVI, vis=VIS, paket=PAKET, vani=VANI, nivo=NIVO, auto=AUTO, ograda=GR.ograda() + ZP.OGRADA + LP.OGRADA, rampe=ZP.RAMPE, pogled={**ZP.POGLED, **LP.POGLED}, lokali={k: {**q, "lampe": {n: LP.LAMPE[n][0] for n in LP.SOBE if n.startswith(q["soba"])}, "dnevno": {n: LP.DNEVNO[n] for n in LP.SOBE if n.startswith(q["soba"])}} for k, q in LP.LOKALI.items()}, ulazi={k: dict(xm=P['xm'], zl=P['zl'], zb=P['zb'], dig=P['dig'], u=P['vrata'], sx=P['sx']) for k, P in ZP.ULAZ.items()}, spratovi={k: dict(xm=P['xm'], zl=P['zl'], zb=P['zb'], zs=P['zs'], sx=P['sx'], spratova=P['spratova'], prvi=P['prvi'], dig=P['dig'], stanova=len(P['vrata'])) for k, P in ZP.SPRAT.items()}, zgrade=GR.ZGRADE, lampe_ulice=[(x, GR.Z_LAMPA_S) for x in GR.LAMPE_S] + [(x, GR.Z_LAMPA_J) for x in GR.LAMPE_J]), open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../svijet/mjesta.json"), "w"), ensure_ascii=False)
     print(len(MJESTA), "mjesta")

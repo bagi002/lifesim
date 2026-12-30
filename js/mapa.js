@@ -1,7 +1,7 @@
 // Prostor za igru: u kojoj je sobi, kuda se moze proci, put oko namjestaja, sta zaklanja kameru. 
 import {M} from './motor.js';
 import {SV} from './motor.js'; const GRAD = SV.GRAD;
-export const VIS = M.vis || 2.6, K = .1, X0 = GRAD ? 128 : -5, Z0 = GRAD ? -9 : -7, NX = GRAD ? 1201 : 1121, NZ = GRAD ? 1100 : 251;
+export const VIS = M.vis || 2.6, K = .1, X0 = GRAD ? 128 : -5, Z0 = GRAD ? -9 : -7, NX = GRAD ? 1201 : 1121, NZ = GRAD ? 1310 : 251;
 const u = (b, x, z, r = 0) => x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r;
 export const KUCNE = ['dnevna', 'hodnik', 'kupatilo', 'spavaca', 'koliba'];
 /** Soba za tacku. Na pragu ostaje prethodna, da se svjetlo ne mijenja naprijed-nazad. */
@@ -17,8 +17,8 @@ for (const n in M.vrata) { const v = M.vrata[n]; ZATVORENA[n] = v.osa == 'z' ? [
 const OGRADA = [[-9, 17.0, 30, 19], [-9, -9, -4.65, 19], [22.65, -9, 26, 19], [-9, -9, 26, -6.5], [46, 17, 64, 19], [44, 6, 46.9, 19], [62.7, 6, 65, 19], [44, 14.2, 65, 19], [80, 12.35, 105, 19], [80, 4, 82.9, 13], [103, 4, 105, 13],
  /* pored zgrada: bez ovoga se moglo proci iza bakine kuce, bolnice i prodavnice, gdje svijeta nema (307 j) */ [80, 4.2, 86.7, 4.65], [95, 4.2, 105, 4.65], [24, 5.6, 29.8, 6.05], [42.2, 5.6, 46.5, 6.05], [28, 16.9, 46.5, 19], [28, -0.5, 29.8, -0.02], [28, 3.52, 29.8, 4.2], [46, 5.8, 49.8, 6.25], [58.2, 5.8, 65, 6.25]];
 if (GRAD) OGRADA.splice(0, OGRADA.length, ...M.ograda);
-/** U zgrade ciji je ulaz napravljen moze da se udje: na mjestu vrata u bloku zgrade je prolaz. */ const PROLAZI = Object.keys(M.ulazi || {}).map(k => [M.pogled['ulaz_' + k][1], M.zgrade['zgrada_' + k]]);
-const saProlazom = b => { const p = PROLAZI.find(([x, [st, a, c]]) => b[0] == a && b[2] == c && (st == 's') == (b[1] < 0)); if (!p) return [b]; const [x, [st]] = p, r = b.slice(4); return st == 's' ? [[b[0], b[1], x - 1, b[3], ...r], [x + 1, b[1], b[2], b[3], ...r], [x - 1, b[1], x + 1, -3, ...r]] : [[b[0], b[1], x - 1, b[3], ...r], [x + 1, b[1], b[2], b[3], ...r], [x - 1, 31, x + 1, b[3], ...r]] };
+/** U zgrade ciji je ulaz napravljen moze da se udje: na mjestu vrata u bloku zgrade je prolaz. */ const PROLAZI = [...Object.keys(M.ulazi || {}).map(k => [M.pogled['ulaz_' + k][1], M.zgrade['zgrada_' + k], 1]), ...Object.entries(M.lokali || {}).map(([k, q]) => [q.u, M.zgrade[k], q.pol + .02])];
+const saProlazom = b => { const p = PROLAZI.find(([x, [st, a, c]]) => b[0] == a && b[2] == c && (st == 's') == (b[1] < 0)); if (!p) return [b]; const [x, [st], w] = p, r = b.slice(4); return st == 's' ? [[b[0], b[1], x - w, b[3], ...r], [x + w, b[1], b[2], b[3], ...r], [x - w, b[1], x + w, -3, ...r]] : [[b[0], b[1], x - w, b[3], ...r], [x + w, b[1], b[2], b[3], ...r], [x - w, 31, x + w, b[3], ...r]] };
 const BLOKOVI = GRAD ? M.ograda.slice(2, 2 + Object.keys(M.zgrade).length).flatMap(saProlazom) : []; if (GRAD) OGRADA.splice(0, OGRADA.length, ...OGRADA.flatMap(saProlazom));
 const STALNO = [...M.prepreke, ...M.zidovi, ...OGRADA], CEL = new Map(), VC = 1;
 for (const b of STALNO) for (let i = Math.floor((b[0] - .6) / VC); i <= Math.floor((b[2] + .6) / VC); i++) for (let j = Math.floor((b[1] - .6) / VC); j <= Math.floor((b[3] + .6) / VC); j++) { const k = i * 1000 + j; (CEL.get(k) || CEL.set(k, []).get(k)).push(b) }

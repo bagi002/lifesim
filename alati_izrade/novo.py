@@ -9,7 +9,7 @@ if len(KOJI) > 1:                           # svaki u svom programu, da se model
     import subprocess
     sys.exit(max(subprocess.call([sys.executable, __file__, k]) for k in KOJI))
 KOJI = KOJI[0]
-import os, re
+import json, os, re
 _d = os.path.dirname(os.path.abspath(__file__)); __file__ = os.path.join(_d, "kuca.py")
 exec(compile(open(__file__, encoding="utf-8").read().split("# ================= sobe =================")[0], __file__, "exec"))      # alat iz kuca.py: kutija, valjak, jastuk, zid, uvezi...
 from mjesta import AUTO, MJESTA, PAKET
@@ -411,7 +411,7 @@ def grad_u():
 
 
 def zgrade_u():                             # tri stambene zgrade iznutra i stanovi
-    for f in ("grad.py", "namjestaj.py", "zgrade.py"): exec(compile(open(os.path.join(_d, f), encoding="utf-8").read(), f, "exec"), globals())
+    for f in ("grad.py", "namjestaj.py", "zgrade.py") + (("lokali.py", "komadi.py", "prodavnice.py", "market.py") if KOJI[:4] == "lok_" or KOJI == "namjestaj" else ()): exec(compile(open(os.path.join(_d, f), encoding="utf-8").read(), f, "exec"), globals())
     return zgrada_u(KOJI[-1]) if KOJI.startswith("zgrada_") else globals()[KOJI]()
 
 
@@ -431,7 +431,7 @@ def spoji(L, ime, izvor=None):
 P_ = {"bolnica": bolnica, "prodavnica": prodavnica, "auto": auto_, "baka": baka, "grad": grad_u}.get(KOJI, zgrade_u)(); PECE = P_["PECE"]; sat("sagradjeno")
 
 
-PR_ = KOJI if KOJI[:5] in ("zgrad", "stan_") else KOJI[:4]
+PR_ = KOJI if KOJI[:5] in ("zgrad", "stan_") or KOJI[:4] == "lok_" else KOJI[:4]
 if "staklo" in GRUPE: GRUPE[PR_ + "_staklo"] = GRUPE.pop("staklo")
 if "lisce" in GRUPE: GRUPE[PR_ + "_lisce"] = GRUPE.pop("lisce")
 OB = {k: L[0] if len(L) == 1 and L[0].name == k else spoji(L, k, POKRETNO.get(k)) for k, L in GRUPE.items()}      # drvece dijeli istu mrezu, pa se ne spaja; sat("spojeno")

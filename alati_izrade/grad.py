@@ -143,12 +143,8 @@ def izlog(q, a, b, y0, y1, g, gi, podjela=2, okv=OKT, dub=1.35, zadnji=None, pod
     return (a, b, y0, y1)
 
 
-def ulaz(q, ime, u, g, gi, sir=1.0, vis=2.2, krila=1, okv=BRA, staklo=.7, svjetlarnik=.55, m=None):
-    """Vrata na ulici: krilo koje se otvara (grupa vrata_<ime>), okvir, prozorce iznad i mali osvijetljen ulaz iza njih."""
-    w = sir * krila; a, b = u - w / 2 - .07, u + w / 2 + .07; t = vis + .07 + (svjetlarnik + .07 if svjetlarnik else 0); s = "grad_sitno"; m = m or okv; otvor("z", q.na, q.na - q.s * .16, a, b, 0, t, okv, g=g); d = -.10
-    for x in (a + .035, b - .035): q.b(x, 0, d, .07, t, .10, okv, s)
-    q.b(u, vis, d, w + .14, .07, .10, okv, s); q.b(u, t - .07, d, w + .14, .07, .10, okv, s)
-    if svjetlarnik: q.ravan(a, b, vis + .07, t - .07, d, STG, "staklo")
+def krila_(q, ime, u, sir, vis, krila, staklo, m):       # samo krila vrata; ista prave i lokali.py za vrata gledana iznutra
+    d = -.10
     for k in range(krila):
         c = u + (k - (krila - 1) / 2) * sir; gg = f"vrata_{ime}" + ("" if k == 0 else "_2"); lj = k == 0; h0 = vis * staklo; z = q.na + q.s * d
         for x in (c - sir / 2 + .055, c + sir / 2 - .055): B(x, .01, z, .10, vis - .02, .045, m, gg)
@@ -156,6 +152,15 @@ def ulaz(q, ime, u, g, gi, sir=1.0, vis=2.2, krila=1, okv=BRA, staklo=.7, svjetl
         if staklo: B(c, vis - h0 - .12, z, sir - .2, h0, .010, STG, gg); [B(c, vis - h0 - .12 + h0 * j / 3, z, sir - .2, .03, .03, m, gg) for j in ((1, 2) if m in (BRA, OKS) else ())]
         h = c + (sir / 2 - .10) * (1 if lj else -1) * (1 if krila == 1 or True else 1); [B(h, .95, z + e * .05, .025, .30, .025, HR, gg) for e in (-1, 1)]; [B(h, y, z + e * .032, .018, .018, .035, HR, gg) for e in (-1, 1) for y in (.98, 1.20)]
         POKRETNO[gg] = C(c - sir / 2 if lj else c + sir / 2, 0, z)
+
+
+def ulaz(q, ime, u, g, gi, sir=1.0, vis=2.2, krila=1, okv=BRA, staklo=.7, svjetlarnik=.55, m=None):
+    """Vrata na ulici: krilo koje se otvara (grupa vrata_<ime>), okvir, prozorce iznad i mali osvijetljen ulaz iza njih."""
+    w = sir * krila; a, b = u - w / 2 - .07, u + w / 2 + .07; t = vis + .07 + (svjetlarnik + .07 if svjetlarnik else 0); s = "grad_sitno"; m = m or okv; otvor("z", q.na, q.na - q.s * .16, a, b, 0, t, okv, g=g); d = -.10
+    for x in (a + .035, b - .035): q.b(x, 0, d, .07, t, .10, okv, s)
+    q.b(u, vis, d, w + .14, .07, .10, okv, s); q.b(u, t - .07, d, w + .14, .07, .10, okv, s)
+    if svjetlarnik: q.ravan(a, b, vis + .07, t - .07, d, STG, "staklo")
+    krila_(q, ime, u, sir, vis, krila, staklo, m)
     # mali ulaz iza vrata, dok unutrasnjost ne postoji
     mz = mat("g_ulaz_zid", (.66, .60, .50), .9); dub = 1.9; q.ravan(a - .3, b + .3, 0, t + .1, -dub, mz, gi); q.pod(a - .3, b + .3, -.16, -dub, .001, TER, gi); q.pod(a - .3, b + .3, -.16, -dub, t + .1, BP, gi, gore=False); z0, z1 = sorted((q.na - q.s * .16, q.na - q.s * dub))
     for x, lev in ((a - .3, 1), (b + .3, 0)): p = [(x, 0, z0), (x, 0, z1), (x, t + .1, z1), (x, t + .1, z0)]; ravan(p[::-1] if lev else p, mz, g=gi)
