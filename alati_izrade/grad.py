@@ -258,7 +258,7 @@ def z_banka():
     for x in (a + .45, u0 - 1.62, u0 + 1.62, b - .45): q.na_zid(x, 0, .62, 4.0, .16, UKR, g); q.na_zid(x, 0, .78, .32, .22, SOKG, g); q.na_zid(x, 3.78, .78, .22, .24, UKR, g)
     B((a + b) / 2, 4.0, q.na + .16, b - a, .52, .32, UKR, g, bez=("z-",)); B((a + b) / 2, 4.52, q.na + .22, b - a + .0, .10, .44, UKR, g, bez=("z-",)); slova(q, "BANKA", u0, 4.10, .32, PLVT, .05, .33); venac(q, a, b, H - .42, g); ravan_krov(q, a, b, H, g, par=.5)
     # bankomat
-    x = GR.BANKOMAT; B(x, .0, q.na + .14, .84, 2.15, .28, PLVT, g, bez=("z-",)); B(x, 1.02, q.na + .285, .60, .72, .02, OKT, "grad_sitno"); B(x, 1.36, q.na + .297, .36, .27, .012, mat("ekran_bankomat", rough=.3, tex=natpis_tabla("bankomat.jpg", ["DOBAR DAN", "Ubacite karticu"], 480, 360, 48, (240, 246, 252), (18, 74, 138))), "grad_sitno"); B(x - .08, 1.07, q.na + .33, .24, .02, .12, LIM, "grad_sitno", rx=.35)
+    x = GR.BANKOMAT; B(x, .0, q.na + .14, .84, 2.15, .28, PLVT, g, bez=("z-",)); B(x, 1.02, q.na + .285, .60, .72, .02, OKT, "grad_sitno"); q.ravan(x - .18, x + .18, 1.36, 1.63, .306, mat("ekran_bankomat", rough=.3, tex=natpis_tabla("bankomat.jpg", ["DOBAR DAN", "Ubacite karticu"], 480, 360, 48, (240, 246, 252), (18, 74, 138))), "grad_sitno", uvs=[]); B(x - .08, 1.07, q.na + .33, .24, .02, .12, LIM, "grad_sitno", rx=.35)
     [B(x - .17 + i * .055, 1.095 - .0 + (.035 * (1 - j)) * .5, q.na + .30 + j * .035, .042, .012, .026, BP, "grad_sitno", rx=.35) for i in range(4) for j in range(3)]; B(x + .19, 1.16, q.na + .30, .13, .03, .03, SVJ, "grad_sitno"); slova(q, "BANKOMAT", x, 1.88, .12, BP, .015, .285)
 
 
@@ -465,7 +465,12 @@ def parkirano(x, z, ry, boja):
     if not AUTO_D:
         pre = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.abspath("svijet/auto.glb")); L = [o for o in bpy.data.objects if o not in pre]; D = []
         for o in L:
-            if o.type == "MESH" and re.match(r"auto_kar|auto_tocak|vrata_", o.name): bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; q = o.modifiers.new("d", "DECIMATE"); q.ratio = .34 if "tocak" in o.name else .55; bpy.ops.object.modifier_apply(modifier="d"); me = o.data.copy(); me.transform(o.matrix_world); D.append((o.name, me, [s.material.name.split(".")[0] for s in o.material_slots]))
+            if o.type == "MESH" and re.match(r"auto_kar|auto_tocak|vrata_", o.name):
+                # glb cijepa mrezu po ivicama: prvo se spoji, a rubovi (vrata, hauba) ostaju netaknuti, inace puca
+                bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0003); bm.to_mesh(o.data); bm.verts.ensure_lookup_table(); sl = [v.index for v in bm.verts if not any(e.is_boundary or len(e.link_faces) == 2 and e.link_faces[0].material_index != e.link_faces[1].material_index for e in v.link_edges)]; bm.free()
+                if o.data.attributes.get("custom_normal"): o.data.attributes.remove(o.data.attributes["custom_normal"])
+                bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; g = o.vertex_groups.new(name="slobodno"); g.add(sl, 1.0, "REPLACE"); q = o.modifiers.new("d", "DECIMATE"); q.ratio = .34 if "tocak" in o.name else .6; q.vertex_group = "slobodno"; q.vertex_group_factor = 10; bpy.ops.object.modifier_apply(modifier="d")
+                o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(38)); me = o.data.copy(); me.transform(o.matrix_world); D.append((o.name, me, [s.material.name.split(".")[0] for s in o.material_slots]))
         for o in L: bpy.data.objects.remove(o)
         AUTO_D["d"] = D
     M_ = {"auto_lak": mat(f"g_lak_{boja}", LAKOVI[boja], .25, .35), "staklo_auto": ODA, "auto_guma": GUM, "auto_felna": LIM, "auto_plastika": CR, "auto_unutra": CR, "auto_svijetlo": CR, "auto_far": mat("g_far", (.75, .78, .80), .08, .2), "auto_stop": CRVN, "auto_zmigavac": NARZ, "auto_tablica": BP, "t_tablica": BP}; T = Matrix.Translation(C(x, -.11, z)) @ Matrix.Rotation(ry, 4, "Z")
