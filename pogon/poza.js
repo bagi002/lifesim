@@ -5,7 +5,13 @@ import {qe} from './tijelo.js';
 const Qt = () => new THREE.Quaternion(), RAD = PI / 180;
 export const ugaoMix = (a, b, k) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * k };
 /** Visina poda: kuca i koliba 0, terasa, stepenik, dvoriste. */
+const GAZ = .28, RAMPE = []; /** Stepenice u zgradama: [x0, z0, x1, z1, visina na z0, visina na z1]; ista visina na oba kraja znaci odmoriste. */
+export const postaviRampe = L => { RAMPE.length = 0; for (const [x0, z0, x1, z1, a, b] of L) RAMPE.push({x0, z0, x1, z1, a, b, n: a == b ? 0 : Math.round((z1 - z0) / GAZ) + 1, lo: Math.min(a, b), R: a == b ? 0 : Math.abs(a - b) / (Math.round((z1 - z0) / GAZ) + 1), gore: a > b ? -1 : 1}) };
+const rampa = (x, z) => RAMPE.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1), naRampi = (r, z) => r.n ? r.lo + Math.min(r.n, Math.floor((r.gore < 0 ? r.z1 - z : z - r.z0) / GAZ + 1e-6) + 1) * r.R : r.a;
+/** Krak stepenica na kom je ili kom prilazi tacka: u je koliko je gazista presao od dna (0 je prva ivica), n broj stepenika, gore je smjer po z osi (+1, -1). */
+export function krak(x, z, d = .36) { for (const r of RAMPE) if (r.n && x > r.x0 - .06 && x < r.x1 + .06 && z > r.z0 - d && z < r.z1 + d) return {r, u: (r.gore < 0 ? r.z1 - z : z - r.z0) / GAZ, n: r.n, R: r.R, lo: r.lo, gore: r.gore, z: u => r.gore < 0 ? r.z1 - u * GAZ : r.z0 + u * GAZ, y: i => r.lo + clamp(i + 1, 0, r.n) * r.R}; return null }
 export function pod(x, z) {
+ if (x > 120 && z > 40) { const r = RAMPE.length && rampa(x, z); return r ? naRampi(r, z) : 0 }          // unutrasnjost zgrada
  if (x > 120) return z > 10.4 && z < 17.1 ? -.11 : 0;          // grad: kolovoz je nizi od trotoara
  if (x > 82 && z > 12.15) return x > 93.3 && x < 97.1 && z > 14.0 && z < 15.9 ? .35 : -.14;          // kod bake: trava i put iza kapije, pod u vozilu hitne
  if (x > 26) return 0;                    // bolnica, prodavnica, put
@@ -13,7 +19,7 @@ export function pod(x, z) {
  if (u(4.8, 5.4, 9.2, 7.19)) return -.02; if (u(6.11, 7.1, 7.61, 7.65)) return -.09; return -.155;
 }
 const KRUG = [-.24, -.18, -.12, -.06, 0, .06, .12, .18, .24].map(a => [a, .5 + .5 * Math.cos(PI * a / .30)]); /** Ista visina, ali prelaz preko stepenika je gladak. */
-const podG = (x, z) => { let s = 0, w = 0; for (const [a, u] of KRUG) for (const [b, v] of KRUG) { s += pod(x + a, z + b) * u * v; w += u * v } return s / w };
+const podG = (x, z) => { let s = 0, w = 0; if (x > 120 && z > 40) { const r = rampa(x, z) || RAMPE.find(r => x > r.x0 - .06 && x < r.x1 + .06 && z > r.z0 - .3 && z < r.z1 + .3); if (!r) return 0; const X = clamp(x, r.x0 + .01, r.x1 - .01); for (const [b, v] of KRUG) { s += pod(X, z + b) * v; w += v } return s / w } for (const [a, u] of KRUG) for (const [b, v] of KRUG) { s += pod(x + a, z + b) * u * v; w += u * v } return s / w };
 
 // ---- hod: put sa zaobljenim uglovima, brzina koja raste i pada, faza koraka po predjenom putu
 const NOGA0 = .7552;                       // duzina noge za koju su snimci izmjereni; duza noga pravi duzi korak

@@ -410,6 +410,11 @@ def grad_u():
     exec(compile(open(os.path.join(_d, "grad.py"), encoding="utf-8").read(), "grad.py", "exec"), globals()); return grad_()
 
 
+def zgrade_u():                             # tri stambene zgrade iznutra i stanovi
+    for f in ("grad.py", "namjestaj.py", "zgrade.py"): exec(compile(open(os.path.join(_d, f), encoding="utf-8").read(), f, "exec"), globals())
+    return zgrada_u(KOJI[-1]) if KOJI.startswith("zgrada_") else globals()[KOJI]()
+
+
 def auto_():
     exec(compile(open(os.path.join(_d, "auto.py"), encoding="utf-8").read(), "auto.py", "exec"), globals()); return napravi_auto()
 
@@ -423,11 +428,12 @@ def spoji(L, ime, izvor=None):
     return o
 
 
-P_ = {"bolnica": bolnica, "prodavnica": prodavnica, "auto": auto_, "baka": baka, "grad": grad_u}[KOJI](); PECE = P_["PECE"]; sat("sagradjeno")
+P_ = {"bolnica": bolnica, "prodavnica": prodavnica, "auto": auto_, "baka": baka, "grad": grad_u}.get(KOJI, zgrade_u)(); PECE = P_["PECE"]; sat("sagradjeno")
 
 
-if "staklo" in GRUPE: GRUPE[KOJI[:4] + "_staklo"] = GRUPE.pop("staklo")
-if "lisce" in GRUPE: GRUPE[KOJI[:4] + "_lisce"] = GRUPE.pop("lisce")
+PR_ = KOJI if KOJI[:5] in ("zgrad", "stan_") else KOJI[:4]
+if "staklo" in GRUPE: GRUPE[PR_ + "_staklo"] = GRUPE.pop("staklo")
+if "lisce" in GRUPE: GRUPE[PR_ + "_lisce"] = GRUPE.pop("lisce")
 OB = {k: L[0] if len(L) == 1 and L[0].name == k else spoji(L, k, POKRETNO.get(k)) for k, L in GRUPE.items()}      # drvece dijeli istu mrezu, pa se ne spaja; sat("spojeno")
 for ime in PECE:
     o = OB[ime]; me = o.data

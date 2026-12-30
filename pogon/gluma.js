@@ -50,7 +50,7 @@ function autoSad(sc, t) {
 function sAutom(k, L) { if (!k?.pomak) return; const a = k.mj[3], d = V(Math.sin(a) * k.pomak, 0, Math.cos(a) * k.pomak); for (const n of L) if (LIK[n]._g?.sj?.auto) { LIK[n].g.position.add(d); LIK[n].g.updateMatrixWorld(true) } }
 
 // ---- gdje je sve bilo u prethodnoj slici (za zamucenje pokreta)
-const DT = 1 / (plan.fps || 24), KOSTI0 = new Map(), KRUTO = []; { const nije = new Set([...Object.values(SV.dio), ...SVI_L.flatMap(l => [l.g, l.pokr.m])]);
+const DT = 1 / (plan.fps || 24), KOSTI0 = new Map(), KRUTO = []; { const nije = new Set([...Object.values(SV.dio), ...Object.values(SV.grupa), ...SVI_L.flatMap(l => [l.g, l.pokr.m])]);
  for (const L_ of SVI_L) L_.g.traverse(o => { if (!o.isSkinnedMesh || o.name == 'strands') return; const s = o.skeleton; if (!KOSTI0.has(s)) { const v = Math.max(4, Math.ceil(Math.sqrt(s.bones.length * 4) / 4) * 4); KOSTI0.set(s, {lik: L_, tx: new THREE.DataTexture(new Float32Array(v * v * 4), v, v, THREE.RGBAFormat, THREE.FloatType)}) } const x = KOSTI0.get(s), prije = o.onBeforeRender; o.layers.enable(1); o.onBeforeRender = (a, b, c, d, m) => { prije.call(o, a, b, c, d, m); if (m === K.brzLik) { m.uniforms.kosti0.value = x.tx; m.uniformsNeedUpdate = true } } });
  for (const g of scene.children) { if (nije.has(g)) continue; g.traverse(o => { if (o.isLight) o.layers.enable(1); if (!o.isMesh || o.isInstancedMesh) return; const x = {o, m0: new THREE.Matrix4(), bio: false}; KRUTO.push(x); o.layers.enable(1); o.onBeforeRender = (a, b, c, d, m) => { if (m === K.brzLik) { m.uniforms.m0.value.copy(x.m0); m.uniformsNeedUpdate = true } } }) } }
 const vidi = o => { for (; o; o = o.parent) if (!o.visible) return false; return true };

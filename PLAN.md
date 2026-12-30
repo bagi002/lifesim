@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 30.12.2026 u 11:30:** rad je nastavljen, ulica je u igri, a slijede tri stambene zgrade i prvi stan. Igra još počinje u 2. godini srednje škole.
+> **Stanje 30.12.2026 u 13:00:** gotovi su ulica, tri stambene zgrade iznutra i prvi stan, i sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i nazad. Slijede ostali stanovi i namještaj. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -22,7 +22,7 @@ Ovdje lik živi najveći dio igre, pa se grad razrađuje mnogo više nego selo. 
 
 ### Prvo: izgled grada
 
-Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah postoji sve što će funkcije kasnije tražiti.
+Prave se samo prostori, stvari u njima i pokreti likova i vrata, bez interfejsa i bez funkcija. U svakom prostoru odmah postoji sve što će funkcije kasnije tražiti.
 
 1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
    - **Dokle se stiglo:** model ulice je gotov: 14 zgrada sa obje strane, prolaz do servisa i magacina, ulaz u park, gradilište, stajalište, bankomat, tabla sa oglasima, klupe, bašta kafića, drveće, lampe i parkirana auta. Raspored je u `alati_izrade/grad_plan.py`, gradnja u `alati_izrade/grad.py`, a model u `svijet/grad.glb`.
@@ -30,6 +30,10 @@ Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah p
    - **U igri je:** u glavnom meniju stoji „Prošetaj gradom“. Hoda se cijelom ulicom, sjeda se na klupe, stajalište i u baštu kafića. U pauzi se bira doba dana (uveče gore prozori, izlozi i lampe) i godišnje doba (lišće, opalo lišće, snijeg).
    - **Ostaje za ulicu:** kiša, zvuk grada, i da se kroz ulaz u park vidi pravi park kad bude napravljen.
 2. [ ] **Tri stambene zgrade i prvi stan.** Svaka zgrada izgleda drugačije: ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune. Ukupno bar 15 stanova. Prvi se pravi mali stan.
+   - **Urađeno:** ulaz, stepenište i hodnik za sve tri zgrade: stara (3 sprata, 9 stanova, gvozdena ograda, drveni sandučići), nova (4 sprata, 20 stanova, lift, staklena ograda) i zgrada sa lođama (4 sprata, 16 stanova, stari lift, limeni sandučići). Prvi stan je garsonjera na drugom spratu stare zgrade, stan 5: soba, kuhinja sa predsobljem i kupatilo.
+   - **Povezano je:** sa ulice se uđe u svaku od tri zgrade, penje se stepenicama ili vozi liftom do svakog sprata, a u staroj zgradi se uđe i u stan 5. Ostali stanovi su zaključani dok se ne naprave. Sprat u liftu se bira na istom malom spisku na kom već piše „Sedi“.
+   - **Pokreti:** hod uz i niz stepenice (svako stopalo na svom stepeniku), vrata zgrade i stana, klizna vrata lifta, sandučići, ormar, frižider, mašina i tuš. Upisana su mjesta za sjedenje, ležanje i stajanje.
+   - **Ostaje:** da se na prozoru stana vidi ko je kod kuće kad se gleda sa ulice, sjedanje i ležanje u stanu izbliza, i zvuk koraka i lifta.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
 4. [ ] **Ostali stanovi.** Tri veličine (garsonjera, jednosoban, dvosoban) i po dvije vrste od svake, dakle 6 različitih stanova koji se u zgradama ponavljaju. Soba kod gazdarice je jedna soba u dvosobnom stanu. Uz to i soba u domu.
 5. [ ] **Dva fakulteta, dvije zgrade.** Nose imena dva fakulteta koja je lik izabrao još u selu: prvi izbor i rezervu. Unutra: ulaz, hodnik sa oglasnom tablom, studentska služba, velika učionica, čitaonica, menza i sala koja se mijenja (računari, laboratorija, crtanje, radionica).
@@ -37,7 +41,11 @@ Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah p
 7. [ ] **Mjesta za posao.** Kafić (šank, kuhinja, bašta), kancelarija (stolovi, soba za razgovor), magacin, radionica, ambulanta od postojeće bolnice.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
 
-U meni ide „Prošetaj gradom“, da sve može da se obiđe i prije nego što funkcije prorade.
+Uz svaki prostor se pripremaju i pokreti: penjanje i silazak stepenicama, otvaranje vrata, sandučića i lifta, sjedanje, ležanje i rad na svakom upisanom mjestu. Provjeravaju se na probnim slikama, a ne kroz novi ekran u igri.
+
+„Prošetaj gradom“ u meniju je napravljeno prije ovog dogovora. Ništa se tu ne dodaje.
+
+**Prostor je potpuno slobodan i povezan.** Iz stana se izlazi u hodnik, silazi stepenicama ili liftom, izlazi na ulicu i ulazi u svaku zgradu. Između prostora nema zatamnjenja ni biranja iz menija: vrata se otvore kad im lik priđe. U tuđe stanove se ne ulazi, a sve javno je otvoreno.
 
 Za svaki prostor važi:
 
@@ -46,7 +54,7 @@ Za svaki prostor važi:
 - Učitava se samo dio grada u kom je lik.
 - Izgled je bar kao kuća u selu i gleda se izbliza prije nego što uđe u igru.
 
-Sada se ne prave: funkcije, ekrani za banku i budžet, novi početak i novi ljudi.
+Sada se ne prave: interfejs, dugmad i natpisi za radnje, funkcije, ekrani za banku i budžet, novi početak i novi ljudi.
 
 ### Poslije: funkcije grada
 

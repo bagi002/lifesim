@@ -5,10 +5,10 @@ import * as SV from '/w/pogon/svijet.js';
 import * as X from '/w/pogon/rekviziti.js';
 import * as A from '/w/pogon/radnje.js';
 import {_karta} from '/w/pogon/cvrsto.js';
-import {pod} from '/w/pogon/poza.js';
+import {pod, postaviRampe} from '/w/pogon/poza.js';
 export {F, K, SV, X, A, pod};
 const {THREE, V, S, MJ, mix, clamp, hs, PI, scene, cam} = K, Qt = () => new THREE.Quaternion();
-export const LIK = F.LIK, M = SV.M;
+export const LIK = F.LIK, M = SV.M; postaviRampe(M.rampe || []);
 
 // ---- presjek: sto je izmedju kamere i Mame u sobi ne crta se, kao kucica bez jednog zida. Uvijek su tri ravni (kad ne trebaju, daleko su), da se materijali ne prave ponovo.
 const CRNA = new THREE.ShaderMaterial({side: 2, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(.012,.011,.010,1.);}'});
@@ -20,6 +20,7 @@ const isjeci = P => { RAVNI.forEach((q, i) => P?.L[i] ? q.copy(P.L[i]) : q.set(n
 // ---- kosa: opruga koja prati glavu, racuna se stvarnim vremenom
 const KOSA = new Map();
 export const zaboraviKosu = () => KOSA.clear();
+/** Lik je presao u drugi dio svijeta: kosa ide sa njim, bez trzaja. */ export const pomjeriKosu = (l, tacka, smjer) => { const N = KOSA.get(l); for (const p in N) { tacka(N[p].x); tacka(N[p].T); smjer(N[p].v) } };
 function njihaj(l, dt) {
  if (!l.kosa?.length || !l.g.visible) return; const O = F.cvorovi(l), PR = F.pramenovi(l), N = KOSA.get(l) || {}, R = {}, n = Math.max(1, Math.ceil(dt * 90)), h = dt / n;
  for (const p in PR) {

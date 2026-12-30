@@ -2,12 +2,12 @@
 import {F, K, SV, M, LIK, slika, pripremiSobe} from './motor.js';
 import * as MP from './mapa.js'; import * as Z from './zvuk.js'; import * as U from './hud.js'; import * as S from './stanje.js'; import * as VO from './vodic.js';
 import {Zivi, vrata, zatvorene, ispred, mjesto} from './zivot.js'; import {Kamera, svaKrila} from './kamera.js';
-import {SMEROVI, UCENJE} from './podaci.js'; import {TEME} from './razgovori.js';
+import * as PR from './prostor.js'; import {SMEROVI, UCENJE} from './podaci.js'; import {TEME} from './razgovori.js';
 const {clamp} = K, GRAD = SV.GRAD /* otvoreno sa ?grad: setnja gradom, bez dana koji tece i bez cuvanja */, DOM = GRAD ? 'grad' : 'kuca', KLJUC = 'zivot_igra', LJUDI = GRAD ? ['ucenik', 'ucenica'] : ['ucenik', 'ucenica', 'mama', 'tata', 'baka', 'komsija', 'komsinica', 'prodavacica'];
 const podesavanja = {slika: 1600, glasnoca: .8, muzika: .35, mis: 1, ...JSON.parse(localStorage.getItem('zivot_podesavanja') || '{}')};
 export const W = window.W = {s: null, t: 50, rezim: 'meni', soba: 'spavaca', doba: 'jutro', rez: 1, tv: 0, vodi: 0};
 const Zi = W.zivi = {}, kam = new Kamera(); for (const n of LJUDI) Zi[n] = new Zivi(n); let ja = Zi.ucenik;
-const ceka = ms => new Promise(r => setTimeout(r, ms)), crt = n => n == 'iza_kuce' ? 'dvoriste' : n, kod = () => Object.values(Zi).filter(z => z.tu && z !== ja), daljina = z => Math.hypot(z.x - ja.x, z.z - ja.z);
+const ceka = ms => new Promise(r => setTimeout(r, ms)), crt = n => n == 'iza_kuce' ? 'dvoriste' : GRAD ? PR.crt(n) : n, kod = () => Object.values(Zi).filter(z => z.tu && z !== ja), daljina = z => Math.hypot(z.x - ja.x, z.z - ja.z);
 const ljudiOko = z => Object.values(Zi).filter(q => q !== z && q.tu && /stoji|hoda/.test(q.stanje) && Math.abs(q.x - z.x) < 2.5 && Math.abs(q.z - z.z) < 2.5).map(q => ({x: q.x, z: q.z, r: .19}));
 
 // ---- unos
@@ -110,7 +110,7 @@ const dalje_ = (o, k) => { const L = Object.keys(o); return L[(L.indexOf(k) + 1)
 const gradIzbor = P => [[`Doba dana: ${DOBA_[SET.doba][0]}`, () => { SET.doba = dalje_(DOBA_, SET.doba); gradDoba(); P() }], [`Godišnje doba: ${GODINA[SET.god][3]}`, () => { SET.god = dalje_(GODINA, SET.god); gradDoba(); P() }]];
 function setnja(lik = 'ucenik') { document.getElementById('hud').classList.add('setnja'); udji(S.novo(lik, 'racunari')); ja.stavi('ul_sredina', W.t); W.soba = 'ulica'; kam.iza(ja.h.ry); gradDoba(); U.dolazak('Grad', 'za sada samo za razgledanje') }
 function gradMeni() { W.rezim = 'meni'; const l = ima()?.s?.lik; U.meni('Grad', '<p>Ulica na kojoj ćeš živeti, studirati i raditi. Još se gradi, pa se za sada samo šeta.</p>', [...(l ? [['Prošetaj', () => setnja(l)]] : [['Prošetaj kao momak', () => setnja('ucenik')], ['Prošetaj kao devojka', () => setnja('ucenica')]]), ['Nazad u selo', () => { location.search = '' }]]) }
-function gradMoze() { if (ja.stanje == 'sjedi') return ['', []]; const n = Object.keys(M.mjesta).filter(n => /^ul_(klupa|kafic|stajaliste_)/.test(n) && kraj(n)).sort((a, b) => { const p = ispred(a), q = ispred(b); return Math.hypot(p[0] - ja.x, p[1] - ja.z) - Math.hypot(q[0] - ja.x, q[1] - ja.z) })[0]; return n ? ['Možeš', [{tekst: 'Sedi', radi: () => ja.idiNa(n, W.t, ljudiOko(ja))}]] : ['', []] }
+function gradMoze() { if (ja.stanje == 'sjedi') return ['', []]; const lf = PR.liftMoze(ja); if (lf) return ['Lift', lf]; const n = Object.keys(M.mjesta).filter(n => /^ul_(klupa|kafic|stajaliste_)/.test(n) && kraj(n)).sort((a, b) => { const p = ispred(a), q = ispred(b); return Math.hypot(p[0] - ja.x, p[1] - ja.z) - Math.hypot(q[0] - ja.x, q[1] - ja.z) })[0]; return n ? ['Možeš', [{tekst: 'Sedi', radi: () => ja.idiNa(n, W.t, ljudiOko(ja))}]] : ['', []] }
 
 // ---- slika i petlja
 const lampe = (soba, d) => { if (GRAD) return {dob: GODINA[SET.god][0], bijelo: SET.god == 'zima' ? 1 : 0, obl: SET.god == 'zima' ? .8 : 0, exp: {jutro: 1.35, dan: SET.god == 'zima' ? 1.1 : 1.6, vece: 1.25, noc: 1.25}[SET.doba]}; if (MP.paket(soba) != DOM) return {}; const o = {}, U_ = ['dnevna', 'hodnik', 'kupatilo', 'spavaca']; o.jos = (d == 'vece' ? U_ : d == 'noc' ? ['dnevna'] : ['hodnik', 'kupatilo']).filter(n => n != soba); if (soba == 'spavaca' && d == 'noc') o.lampa = 'nocna'; return o }, UVEK = [[-1e9, 1e9]];
@@ -123,15 +123,15 @@ export function korak(dt) {
     if (n) { if (/sjedi|lezi/.test(ja.stanje)) { if (!ja.red.length) ja.ustani(W.t) } else { const a = Math.sin(kam.yaw), c = Math.cos(kam.yaw); u = {dx: (a * z - c * x) / n, dz: (c * z + a * x) / n, v: ((TIP.ShiftLeft || TIP.ShiftRight) && s.energija > 12 ? 2.3 : 1.32) * (s.energija < 15 ? .82 : 1)} } }
     ja.h.hod = s.volja < 22 ? 'tuzan' : 'obican'; u.stil = s.volja < 22 ? 'tuzno' : 'obicno'; const bl = kod().filter(z => z.soba == W.soba && !z.tr.spava.length && daljina(z) < 2.1)[0]; ja.gledaj(bl ? {lik: bl.ime} : null, W.t); for (const z of kod()) if (!z.tr.spava.length) z.gledaj(z === bl ? {lik: ja.ime} : null, W.t);
   }
-  const zt = zatvorene(); if (ja.red.length || ja.stanje != 'stoji') ja.korak(dt, W.t, true, ljudiOko(ja), zt); else { ja.h.korak(dt, W.t, u, ljudiOko(ja), zt); ja.t = W.t; ja.soba = MP.soba(ja.h.x, ja.h.z, ja.soba) } W.soba = ja.soba;
+  const zt = zatvorene(); if (GRAD) zt.push(...PR.dodatne(ja)); if (ja.red.length || ja.stanje != 'stoji') ja.korak(dt, W.t, true, ljudiOko(ja), zt); else { ja.h.korak(dt, W.t, u, ljudiOko(ja), zt); ja.t = W.t; ja.soba = MP.soba(ja.h.x, ja.h.z, ja.soba) } if (GRAD) PR.korak(ja, kam, dt); W.soba = ja.soba;
   for (const n of LJUDI) { const z = Zi[n]; if (z !== ja && z.tu) z.korak(dt, W.t, vidi(z), z.soba == W.soba ? ljudiOko(z) : [], []) } if (slob && W.t > sporT) { sporT = W.t + .5; poRasporedu(); obuci() }
-  const hodaci = Object.values(Zi).filter(z => z.tu && /stoji|hoda/.test(z.stanje)).map(z => z.h), V_ = vrata(dt, hodaci, (n, x, z) => { const d = Math.hypot(x - ja.x, z - ja.z); if (d < 9) Z.sitno(n, {jac: .5 / (1 + d * .35), bas: d > 4 ? 1500 : 0}) }), vid = Object.keys(V_).filter(n => V_[n] > .003);
+  const hodaci = Object.values(Zi).filter(z => z.tu && /stoji|hoda/.test(z.stanje)).map(z => z.h), V_ = vrata(dt, GRAD ? PR.prilaze(hodaci) : hodaci, (n, x, z) => { const d = Math.hypot(x - ja.x, z - ja.z); if (d < 9) Z.sitno(n, {jac: .5 / (1 + d * .35), bas: d > 4 ? 1500 : 0}) }), vid = Object.keys(V_).filter(n => V_[n] > .003);
   const L = slob && !GRAD && S.obaveze(s).filter(q => !q[1]) || [], cilj = L[W.vodi % (L.length || 1)]; if (slob) VO.vodi(cilj ? {ime: cilj[0], mj: cilj[2]} : null, ja, W.t); else VO.ugasi();
-  const h = /sjedi|lezi/.test(ja.stanje) ? {x: ja.x, z: ja.z, ry: ja.h.ry, v: 0, nisko: ja.stanje == 'lezi' ? .75 : .32} : ja.h, so = crt(W.soba); if (GRAD) SV.ulicnaLampa(h.x, h.z);
-  slika({sc: scena(vid), t: W.t, dt, soba: so, glavni: ja.ime, svjetlina: W.doba == 'vece' && MP.vani(W.soba) ? 1.4 : 1, doba: W.doba, svj: lampe(so, W.doba), vrata: V_, ormari: {}, vidi: vid, tv: W.tv, sat: s.min % 1440, rez: W.rez, kamera: () => kam.prati(h, LIK[ja.ime], dt, zt)}); W.rez = 0;
+  const h = /sjedi|lezi/.test(ja.stanje) ? {x: ja.x, z: ja.z, ry: ja.h.ry, v: 0, nisko: ja.stanje == 'lezi' ? .75 : .32} : ja.h, so = crt(W.soba); if (GRAD) { h.soba = W.soba; if (W.soba == 'ulica') SV.ulicnaLampa(h.x, h.z) }
+  slika({sc: scena(vid), t: W.t, dt, soba: so, glavni: ja.ime, svjetlina: W.doba == 'vece' && MP.vani(W.soba) ? 1.4 : 1, doba: W.doba, svj: lampe(so, W.doba), vrata: V_, ormari: GRAD ? PR.otvorenost(dt) : {}, vidi: vid, tv: W.tv, sat: s.min % 1440, rez: W.rez, kamera: () => kam.prati(h, LIK[ja.ime], dt, zt)}); W.rez = 0;
   if (W.t > hudT) { hudT = W.t + .2; let nas = ''; if (slob) { [nas, MOZE] = sadaMoze(); U.akcije(nas, MOZE) } if (!GRAD) U.osvezi(s, cilj?.[0]); const d = W.doba == 'noc' ? 'noc' : W.doba == 'vece' && vani(W.soba) ? 'vece' : 'dan'; Z.traje('okolina', vani(W.soba) ? `okolina_dvoriste_${d}` : W.soba == 'prodavnica' ? 'okolina_prodavnica_dan' : `okolina_dnevna_${d == 'vece' ? 'dan' : d}`, .34) }
 }
 function petlja(sada) { requestAnimationFrame(petlja); const dt = Math.min(.05, (sada - (zadnja || sada)) / 1000); zadnja = sada; if (dt > 0 && W.s && W.rezim != 'meni') korak(dt) }
 
-U.ucitavanje(.5, 'Zvuci'); primeniPod(); await Z.pripremi(); GRAD ? gradDoba() : SV.godisnje(4, 0, 0); U.ucitavanje(.7, GRAD ? 'Priprema grada' : 'Priprema kuće'); pripremiSobe(GRAD ? ['ulica'] : ['dnevna', 'hodnik', 'spavaca', 'dvoriste']); U.ucitavanje(1); U.zamraci(true, 0); W.spremno = window.spremno = 1; pocetak(); requestAnimationFrame(petlja);
+U.ucitavanje(.5, 'Zvuci'); primeniPod(); await Z.pripremi(); GRAD ? (PR.pripremi(), gradDoba()) : SV.godisnje(4, 0, 0); U.ucitavanje(.7, GRAD ? 'Priprema grada' : 'Priprema kuće'); pripremiSobe(GRAD ? ['ulica'] : ['dnevna', 'hodnik', 'spavaca', 'dvoriste']); U.ucitavanje(1); U.zamraci(true, 0); W.spremno = window.spremno = 1; pocetak(); requestAnimationFrame(petlja);
 window.IGRA = {SET, gradDoba, W, U, S, K, SV, MP, LIK, kam, korak, udji, sadaMoze, radnja, posao, put, razgovor, poRasporedu, ja: () => ja};

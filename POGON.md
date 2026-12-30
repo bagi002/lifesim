@@ -13,6 +13,7 @@ Igra je stranica u pregledaču, bez ikakvog prevođenja koda. `posluzi.py` daje 
 | `hud.js`, `hud.css` | sve što piše na ekranu |
 | `motor.js` | jedna slika: likovi, svjetlo, kosa, presjek zida ispred kamere |
 | `zivot.js`, `hod.js`, `sjedenje.js` | hodanje, sjedanje, lijeganje, vrata |
+| `prostor.js` | grad kao jedan prostor: prelaz sa ulice u zgradu, na sprat i u stan, lift, otvaranje ormara |
 | `mapa.js`, `kamera.js`, `vodic.js` | prepreke i put, kamera iza lika, tačke do zadatka |
 | `padavine.js`, `zvuk.js` | kiša i snijeg, zvuk |
 | `osnova.json` | koji likovi, odjeća i prostori se učitaju na početku |
@@ -20,6 +21,8 @@ Igra je stranica u pregledaču, bez ikakvog prevođenja koda. `posluzi.py` daje 
 Mjesta (stolica, krevet, kapija) imaju imena u `svijet/mjesta.json`. Lik ide na mjesto sa `lik.idiNa('stolica2', W.t)`.
 
 **Grad je svoj svijet.** Kad se igra otvori sa `?grad`, učitaju se samo ulica i glavni lik (`osnova_grad.json`), a kuća i selo ne. Prelaz između sela i grada je ponovno otvaranje strane, pa grafička nikad ne drži oboje. Doba dana i godišnje doba u šetnji su u `SET` (`js/igra.js`), a prozori i lampe uveče u `nocniGrad` (`pogon/svijet.js`).
+
+**Ulica, ulazi, spratovi i stanovi** imaju svaki svoje koordinate, jer se svakom posebno peče svjetlo. Kad lik pređe prag, `js/prostor.js` preračuna njegovo mjesto i kameru u koordinate sljedećeg dijela, a dio iz kog je izašao nacrta pomjeren, tačno gdje i treba. Zato kroz vrata ulaza i prozore stana vidiš pravu ulicu, a prelaz se ne primijeti. Hodnik je isti model za sve spratove: mijenjaju se samo brojevi na vratima (`SV.sprat_.n`). Raspored je u `alati_izrade/zgrade_plan.py`, a `POGLED` u njemu kaže kojoj tački fasade odgovara koja tačka iznutra.
 
 **Novi lik ili prostor u igri** mora prvo u `osnova.json`, inače se ne učita. Bolnica i auto su napravljeni, ali još nisu na tom spisku.
 
@@ -36,4 +39,6 @@ Prvo `bash instaliraj.sh izrada`. Za svijet treba i Blender.
 - `mjesta.py`, `kuca.py`, `novo.py`, `auto.py`, `svjetlo.py`: prostori, mjesta i svjetlo.
 - `pokreti.py`: snimljeni pokreti ljudi preneseni na likove.
 - `proba_grad.cjs`: prošeta gradom bez prozora i sačuva slike (`dan vece noc jesen zima jutro`), `tok` provjeri hodanje, sjedenje i meni, a `brzina` broj slika u sekundi.
+- `zgrade_plan.py`, `zgrade.py`, `namjestaj.py`: raspored zgrada i stanova, model, i namještaj koji se postavlja jednim pozivom. `novo.py stan_g1` napravi model, a `peci_zgrade.sh` ispeče svjetlo.
+- `proba_put.cjs`: prođe cijeli put ulica, ulaz, stepenice, stan i nazad, i lift (`a`, `b`, `c` su zgrade). `proba_korak.cjs`: hod po stepenicama sa strane.
 - `proba.cjs`: odigra kratak dio dana bez prozora i sačuva slike u `out/proba`.

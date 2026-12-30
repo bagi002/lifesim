@@ -6,7 +6,7 @@
 """
 import grad_plan as GR
 from grad_plan import ZS, IS, IJ, ZJ
-STRANA.update({"classic_laptop": 1200, "street_lamp_01": 2600, "metal_trash_can": 1500, "potted_plant_04": 5000, "potted_plant_01": 5000, "utility_box_01": 1200, "water_manhole_cover": 500, "standing_chalkboard_01": 900})
+STRANA.update({"alarm_clock_01": 1400, "cardboard_box_01": 900, "wicker_basket_01": 3600, "pot_enamel_01": 2600, "classic_laptop": 1200, "street_lamp_01": 2600, "metal_trash_can": 1500, "potted_plant_04": 5000, "potted_plant_01": 5000, "utility_box_01": 1200, "water_manhole_cover": 500, "standing_chalkboard_01": 900})
 LATO = "/usr/share/fonts/truetype/lato/Lato-%s.ttf"
 def slovo(v, t="Bold"): return ImageFont.truetype(LATO % t, v) if os.path.exists(LATO % t) else fnt(v)
 GP = lambda n, tint, uv=None: mat(n, tex=f"{PH}/painted_plaster_wall/boja.jpg", nor=f"{PH}/painted_plaster_wall/normala.jpg", rough=.95, jac=.8, tint=tint)
@@ -18,7 +18,7 @@ STG = mat("staklo_ulica", (.50, .58, .62), .03, prozirno=.20); STIZ = mat("stakl
 
 # ---- mnogo malih kutija odjednom: jedna mreza po grupi i materijalu
 BAT = {}
-LICA = {"x-": (0, 3, 7, 4), "x+": (1, 5, 6, 2), "y-": (0, 4, 5, 1), "y+": (3, 2, 6, 7), "z-": (0, 1, 2, 3), "z+": (4, 7, 6, 5)}
+LICA = {"x-": (0, 4, 7, 3), "x+": (1, 2, 6, 5), "y-": (0, 1, 5, 4), "y+": (3, 7, 6, 2), "z-": (0, 3, 2, 1), "z+": (4, 5, 6, 7)}          # sve strane gledaju napolje, inace se u njih ispece mrak
 def B(x, y, z, sx, sy, sz, m, g=None, ry=0, uv=1.0, bez=(), rx=0, rz=0):
     """Kutija: x, z sredina, y dno. bez: strane koje se ne vide."""
     BAT.setdefault((g or G[0], m.name), []).append((x, y + sy / 2, z, sx / 2, sy / 2, sz / 2, ry, rx, rz, uv, tuple(bez)))
