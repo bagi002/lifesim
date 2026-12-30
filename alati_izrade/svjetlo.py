@@ -179,6 +179,16 @@ def popuni(a, m):                           # prazno izmedju povrsina popuni gla
     return o
 
 
+def uske(a, m, sirina=22, koraka=46):
+    """Uske trake (okviri, ivice, noge stolica) imaju samo nekoliko tacaka po sirini, pa im ciscenje ostavi mrlje. Svjetlo se zagladi duz trake, samo unutar iste povrsine."""
+    from scipy.ndimage import distance_transform_edt as edt, label, maximum
+    L, n = label(m); d = edt(m); naj = np.r_[0, maximum(d, L, np.arange(1, n + 1))]; z = m & (naj[L] < sirina / 2); o = a.astype("f4") * z[..., None]; w = z.astype("f4"); br = np.zeros_like(w)
+    ps = lambda q: (np.pad(q, ((1, 1), (1, 1)) + ((0, 0),) * (q.ndim - 2)))
+    q = ps(w); br = q[1:-1, 1:-1] * 2 + q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]; br = np.maximum(br, 1)
+    for _ in range(koraka): q = ps(o); o = (q[1:-1, 1:-1] * 2 + q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / br[..., None] * w[..., None]
+    r = a.copy(); r[z] = o[z]; return r
+
+
 def savovi(a, m, r=2.5, dalje=7):
     """Na ivici svake povrsine svjetlo je nepouzdano, pa se na zidu vide tanke pukotine: ivica se uzme od susjeda malo dublje."""
     from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
@@ -212,7 +222,7 @@ def cisti(bpy=None, sobe=()):
         o = np.maximum(o.reshape(v, v, 4)[::-1, :, :3], 0)
         if a.max() > 0 and np.abs(o - a[::-1]).mean() < 1e-3 * a.mean(): raise SystemExit(f"NIJE OCISCENO {n} {vr}: zrno je ostalo, pokreni ponovo")
         j = float(np.percentile(o, 99.7)) * 1.15 + 1e-6; d = SK.setdefault(n, dict(vel=v, slike={})); d["vel"] = v; d["slike"][vr] = round(j, 5)
-        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = savovi(sl, MK[n]) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
+        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = savovi(uske(sl, MK[n] > 0), MK[n]) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
     json.dump(SK, open(f, "w"))
 
 
