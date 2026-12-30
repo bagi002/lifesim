@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 30.12.2026 u 16:30:** gotovi su ulica, tri stambene zgrade iznutra, prvi stan, kafić, banka i četiri prodavnice (namještaj, odjeća, tehnika, market). Sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i uđe u svaki od tih prostora. Šta se nije stiglo piše u dijelu „Dokle se stalo“. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
+> **Stanje 30.12.2026 u 17:15:** gotovi su ulica, tri stambene zgrade iznutra, prvi stan, kafić, banka i četiri prodavnice (namještaj, odjeća, tehnika, market). Sve je povezano: iz stana se stepenicama ili liftom izađe na ulicu i uđe u svaki od tih prostora. Šta se nije stiglo piše u dijelu „Dokle se stalo“. **Za sada se rade samo 3D modeli i priprema animacija.** Interfejs, dugmad i pravila igre čekaju posebna uputstva. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -46,7 +46,7 @@ Prave se samo prostori, stvari u njima i pokreti likova i vrata, bez interfejsa 
    - **Ostaje:** kancelarija, magacin, radionica i ambulanta.
 8. [ ] **Park.** Staze, klupe, česma, mali sportski teren.
 
-### Dokle se stalo (30.12.2026. u 16:30)
+### Dokle se stalo (30.12.2026. u 17:15)
 
 Nije se stiglo, a radi se ovim redom:
 
@@ -68,14 +68,14 @@ Nije se stiglo, a radi se ovim redom:
 5. **Park.**
 6. **Ulica:** kiša, zvuk grada, zvuk koraka i lifta, i svjetlo u prozoru kad je neko kod kuće.
 7. **Učitavanje.** Sada se cijeli grad učita odjednom, i to traje oko 7 sekundi. Sa svakim novim prostorom biva duže, pa treba učitavati samo dio u kom je lik.
-8. **Dotjerivanje:** odjeća na lutkama i vješalicama se u igri izbliza vidi pomalo uglasto, a prodavnice još nisu pregledane uveče i noću.
+8. **Dotjerivanje:** jastuci, tkanine i druge sitne stvari u prodavnicama su bile uglaste zbog greške u svjetlu. Tamo je popravljeno, a isto treba uraditi i u prvom stanu, hodnicima i seoskim kućama. Za to se svjetlo u njima računa ponovo, jer su sirovi podaci obrisani.
 
 Novi javni prostor se dodaje ovako:
 
 1. Raspored, namještaj i mjesta u `alati_izrade/lokali_plan.py`, pa `python3 alati_izrade/mjesta.py`.
 2. Model kao `lok_ime()` u `lokali.py`, `prodavnice.py` ili `market.py`, pa `novo.py lok_ime` i `manje.py lok_ime.glb`. Model mora da postoji prije nego što se igra pokrene, jer ga ona traži čim je u rasporedu.
-3. Svjetlo: `bash alati_izrade/peci_zgrade.sh "lok_ime lok_ime"`. Radi se poslije svake izmjene modela, jedan po jedan prostor. Dok traje ne pokreće se proba igre, jer nema dovoljno memorije na grafičkoj.
-4. Proba: `node alati_izrade/proba_lokal.cjs ime`, a za sva mjesta `node alati_izrade/proba_lokal.cjs ime mjesta bez`.
+3. Svjetlo: `bash alati_izrade/peci_zgrade.sh "lok_ime lok_ime"`. Radi se poslije svake izmjene modela, jedan po jedan prostor. Ako je model isti, a mijenja se samo čišćenje slike, dovoljno je `alati/venv/bin/python alati_izrade/svjetlo.py cisti lok_ime`. Dok traje ne pokreće se proba igre, jer nema dovoljno memorije na grafičkoj.
+4. Proba: `node alati_izrade/proba_lokal.cjs ime`, uveče `… ime vece`, a za sva mjesta `… ime mjesta bez`. Ako je unutra presvijetlo ili pretamno, mijenja se `jako` (danju) i `uvece` u `lokali_plan.py`, bez novog računanja svjetla.
 
 Uz svaki prostor se pripremaju i pokreti: penjanje i silazak stepenicama, otvaranje vrata, sandučića i lifta, sjedanje, ležanje i rad na svakom upisanom mjestu. Provjeravaju se na probnim slikama, a ne kroz novi ekran u igri.
 

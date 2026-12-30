@@ -200,6 +200,49 @@ def savovi(a, m, r=2.5, dalje=7):
     w = (z | dob).astype("f4"); W = gaussian_filter(w, 1.6) + 1e-6; gl = np.stack([gaussian_filter(o[..., i] * w, 1.6) / W for i in range(3)], -1); q = z & m; o[q] = gl[q]; return o
 
 
+def polozaji(n, v):
+    """Za svaku tacku slike svjetla: gdje je u prostoru i kuda gleda povrsina (iz glb). Vraca polozaj, smjer i masku, u redoslijedu slike."""
+    import struct
+    from PIL import Image, ImageDraw
+    f = next(f for p, L in PAKETI.items() if n in L for f in GLB[p]); d = open(f, "rb").read(); k = struct.unpack("<I", d[12:16])[0]; J = json.loads(d[20:20 + k]); B = d[28 + k:]; no = next(q for q in J["nodes"] if q.get("name") == n and "mesh" in q)
+
+    def niz(i):
+        a = J["accessors"][i]; w = J["bufferViews"][a["bufferView"]]; t = {5126: "f4", 5125: "u4", 5123: "u2"}[a["componentType"]]; r = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}[a["type"]]; return np.frombuffer(B, t, a["count"] * r, w.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, r)
+    U, P, N = [], [], []
+    for q in J["meshes"][no["mesh"]]["primitives"]:
+        A = q["attributes"]
+        if "TEXCOORD_1" in A: I = niz(q["indices"]).ravel().astype("i8"); U.append(niz(A["TEXCOORD_1"])[I].astype("f8") * v - .5); P.append(niz(A["POSITION"])[I]); N.append(niz(A["NORMAL"])[I])
+    U, P, N = np.concatenate(U).reshape(-1, 3, 2), np.concatenate(P).reshape(-1, 3, 3), np.concatenate(N).reshape(-1, 3, 3); im = Image.new("I", (v, v), 0); D = ImageDraw.Draw(im)
+    for i, t in enumerate(U.tolist(), 1): D.polygon([tuple(x) for x in t], fill=i)
+    T = np.asarray(im).astype("i8"); y, x = np.nonzero(T); t = T[y, x] - 1; a, b, c = U[t, 0], U[t, 1], U[t, 2]; q = np.stack([x, y], 1) - a; e, g = b - a, c - a; det = e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]; det = np.where(np.abs(det) < 1e-9, 1e-9, det)
+    w1, w2 = (q[:, 0] * g[:, 1] - q[:, 1] * g[:, 0]) / det, (e[:, 0] * q[:, 1] - e[:, 1] * q[:, 0]) / det; w = np.clip(np.stack([1 - w1 - w2, w1, w2], 1), 0, 1); w /= w.sum(1, keepdims=True)
+    M = (N[t] * w[..., None]).sum(1); M /= np.linalg.norm(M, axis=1, keepdims=True) + 1e-9; return y, x, (P[t] * w[..., None]).sum(1).astype("f4"), M.astype("f4")
+
+
+SUSJEDI = {}
+
+
+def u_prostoru(sirovo, cisto, n, sirina=64, k=44):
+    """Kao uske(), samo se gleda ko je blizu u sobi, a ne na slici: inace svaki komadic jastuka, rukava ili lutke dobije svoju nijansu, pa izgleda uglasto."""
+    from scipy.ndimage import distance_transform_edt as edt, label, maximum
+    from scipy.spatial import cKDTree
+    v = cisto.shape[0]
+    if n not in SUSJEDI:
+        y, x, P, N = polozaji(n, v); m = np.zeros((v, v), bool); m[y, x] = 1; L, br = label(m); d = edt(m); naj = np.r_[0, maximum(d, L, np.arange(1, br + 1))]; uz = (naj[L] < sirina / 2)[y, x]; iv = np.where(d[y, x] <= 1, .2, 1).astype("f4")
+        T = cKDTree(P); Pu, Nu, J, W = P[uz], N[uz], [], []
+        for q in range(0, len(Pu), 200000):    # u dijelovima, da ne pojede memoriju
+            r, j = T.query(Pu[q:q + 200000], k=k, workers=-1); r = r.astype("f4"); sg = np.maximum(r[:, -1:] * .5, .012); w = np.exp(-(r / sg) ** 2 / 2) * np.clip((np.einsum("ik,ijk->ij", Nu[q:q + 200000], N[j]) - .72) / .2, 0, 1) * iv[j]; w[:, 0] += 1e-4; J.append(j.astype("i4")); W.append((w / w.sum(1, keepdims=True)).astype("f4"))
+        SUSJEDI.clear(); SUSJEDI[n] = y, x, uz, np.concatenate(J), np.concatenate(W), m; print("susjedi", n, round(uz.mean(), 2), flush=True)
+    y, x, uz, j, w, m = SUSJEDI[n]; F = cisto[y, x].astype("f4"); F[uz] = np.minimum(sirovo[y, x][uz], np.percentile(sirovo[y, x], 99.8))
+    for _ in range(3): F[uz] = np.stack([(F[:, i][j] * w).sum(1) for i in range(3)], 1)
+    return y, x, uz, F, m
+
+
+def lokal_(a, o, j, sl, n, mk):             # siroke povrsine kao i do sada, a uske iz susjeda u prostoru; prazno okolo se popuni od najblize tacke
+    from scipy.ndimage import distance_transform_edt as edt
+    y, x, uz, F, m = u_prostoru(a[::-1], o, n); r = savovi(sl, mk); r[y[uz], x[uz]] = np.cbrt(np.clip(F[uz] / j, 0, 1)) * 255; d, (yy, xx) = edt(~m, return_indices=True); z = (d > 0) & (d < 7); r[z] = r[yy[z], xx[z]]; return r
+
+
 def spojevi():
     """Popravlja ivice u vec sacuvanim slikama svjetla, bez ponovnog pecenja."""
     from PIL import Image
@@ -226,7 +269,7 @@ def cisti(bpy=None, sobe=()):
         o = np.maximum(o.reshape(v, v, 4)[::-1, :, :3], 0)
         if a.max() > 0 and np.abs(o - a[::-1]).mean() < 1e-3 * a.mean(): raise SystemExit(f"NIJE OCISCENO {n} {vr}: zrno je ostalo, pokreni ponovo")
         j = float(np.percentile(o, 99.7)) * 1.15 + 1e-6; d = SK.setdefault(n, dict(vel=v, slike={})); d["vel"] = v; d["slike"][vr] = round(j, 5)
-        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = savovi(uske(sl, MK[n] > 0), MK[n]) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
+        sl = np.cbrt(np.clip(o / j, 0, 1)) * 255; sl = (lokal_(a, o, j, sl, n, MK[n]) if n.startswith("lok_") else savovi(uske(sl, MK[n] > 0), MK[n])) if n not in DALEKO else sl; Image.fromarray(np.clip(sl + .5, 0, 255).astype("u1")).save(f"{OUT}/{n}-{vr}.jpg", quality=96, subsampling=0); print("cisto", n, vr, "najjace", round(j, 3), "sredina", o.mean().round(4), flush=True)
     json.dump(SK, open(f, "w"))
 
 
@@ -235,6 +278,6 @@ if __name__ == "__main__":
     if k == "nebo": nebo()
     elif k == "slike": slike(sys.argv[2] if len(sys.argv) > 2 else "out/kuca", sys.argv[3] if len(sys.argv) > 3 else "kuca")
     elif k == "auto": auto_slike(sys.argv[2])
-    elif k == "cisti": cisti()
+    elif k == "cisti": cisti(None, sys.argv[2:])
     elif k == "spojevi": spojevi()
     else: peci(int(sys.argv[2]) if len(sys.argv) > 2 else 128, sys.argv[3:])

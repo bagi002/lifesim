@@ -1,5 +1,5 @@
 // Udji sa ulice u kafic, banku ili prodavnicu, obidji sva mjesta u njoj i izadji, bez prozora. Slike idu u out/proba/lok_*.jpg.
-//   node alati_izrade/proba_lokal.cjs kafic [vece|noc|jutro] [mjesta] [brzina] [bez]      mjesta: sjedni i stani svuda; bez: bez slika
+//   node alati_izrade/proba_lokal.cjs kafic [vece|noc|jutro] [mjesta] [brzina] [bez]      mjesta: sjedni i stani svuda (samo:krevet|fotelja za neka); bez: bez slika
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), {spawn} = require('child_process');
 const KOREN = path.join(__dirname, '..'), IZ = path.join(KOREN, 'out/proba'), [ime, ...sta] = process.argv.slice(2), V = 8110 + [...ime].reduce((a, c) => a + c.charCodeAt(0), sta.length * 7) % 300, nv = '/usr/share/vulkan/icd.d/nvidia_icd.json', SL = !sta.includes('bez'), doba = sta.find(q => /^(vece|noc|jutro)$/.test(q)) || 'dan', PI = Math.PI;
 (async () => {
@@ -19,7 +19,7 @@ const KOREN = path.join(__dirname, '..'), IZ = path.join(KOREN, 'out/proba'), [i
     const b0 = await p.evaluate(q => IGRA.SV.M.sobe[q], L.soba), ku = s > 0 ? PI : 0, xm = (b0[0] + b0[2]) / 2;
     await stani(L.u + s * 1.2, s > 0 ? 18.6 : 9.6, ku, 'ulica'); await sl('1_preko_puta', ku); if (sta.includes('brzina')) console.log(await brz('ulica')); await stani(L.u + s * .1, L.z + s * 2.6, ku, 'ulica'); await sl('2_pred_vratima', ku); await idi('kroz vrata', L.u, L.z - s * 3, L.soba); await idi('unutra', L.v, L.fz ?? 118.6); await sl('3_unutra', PI); await sl('4_lijevo', PI + .95); await sl('5_desno', PI - .95); if (sta.includes('brzina')) console.log(await brz('unutra'));
     if (sta.includes('mjesta')) { const M = await p.evaluate(s => Object.entries(IGRA.SV.M.mjesta).filter(([, m]) => m.soba.startsWith(s)).map(([n, m]) => [n, m.tip, m.ry]), L.soba);
-      for (const [m, tip, ry] of M) { const r = await p.evaluate(async m => { window.STIGAO = 0; IGRA.ja().idiNa(m, W.t, [], () => STIGAO = 1); let i = 0; for (; i < 30 && !STIGAO; i++) await vrti(.7); await vrti(1.6); return (STIGAO ? 'ok   ' : 'NIJE ') + gdje() }, m); if (/^NIJE/.test(r)) lose++; console.log(r, '|', m); await sl('m_' + m, ry * PI / 180 + (tip == 'sjedi' ? PI + .75 : .6), .2) } }
+      for (const [m, tip, ry] of M) { const sa = sta.find(q => q.startsWith('samo:')); if (sa && !new RegExp(sa.slice(5)).test(m)) continue; const r = await p.evaluate(async m => { window.STIGAO = 0; IGRA.ja().idiNa(m, W.t, [], () => STIGAO = 1); let i = 0; for (; i < 30 && !STIGAO; i++) await vrti(.7); await vrti(1.6); return (STIGAO ? 'ok   ' : 'NIJE ') + gdje() }, m); if (/^NIJE/.test(r)) lose++; console.log(r, '|', m); await sl('m_' + m, ry * PI / 180 + (tip == 'sjedi' ? PI + .75 : .6), .2) } }
     await stani(L.v, 118.2, 0, L.soba); await sl('6_ka_ulici', 0); await idi('na ulicu', L.v, 124, 'ulica'); await sl('7_ispred', null); console.log('greske:', lose);
   } finally { await b?.close(); srv.kill() } process.exit(lose ? 1 : 0);
 })();

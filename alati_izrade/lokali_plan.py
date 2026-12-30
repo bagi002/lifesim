@@ -9,14 +9,14 @@ FL, DEB = 120.0, .25                        # unutrasnja strana prednjeg zida i 
 SOBE, PAKET, VRATA, PREPREKE, OGRADA, ZID, POGLED, PORTALI, ORMARI, LAMPE, LOKALI, VEL, IZLOZI, DNEVNO = {}, {}, {}, [], [], [], {}, {}, {}, {}, {}, {}, {}, {}
 
 
-def lokal(ime, x0, dub, xs, izlozi=(), sir=1.0, krila=1, visina=3.15, jako=1.0):
+def lokal(ime, x0, dub, xs, izlozi=(), sir=1.0, krila=1, visina=3.15, jako=1.0, uvece=1.6):
     """ime: zgrada iz grad_plan.py. x0: gdje je u ovom prostoru lijevi kraj (gledano iznutra ka -x). dub: dubina glavne sobe. xs: sirina. izlozi: (od, do, dno, vrh) u koordinatama ulice."""
     st, a, b, h, _v, u, t = GR.ZGRADE[ime]; s = "lok_" + ime; na = GR.ZS if st == "s" else GR.ZJ
     lok = lambda x: x - a + x0 - .25 if st == "s" else b - x + x0 - .25                 # sa ulice u ovaj prostor
     v = lok(u); w = sir * krila / 2; SOBE[s] = (x0, FL - dub, x0 + xs, FL); PAKET[s] = s; VRATA[s] = dict(osa="z", na=FL, a=v - w, b=v + w if krila == 1 else v, deb=DEB, sarka="a", ka=-1, sobe=(s, s)); POGLED[s] = (ime, u, 0.0, v, FL + DEB)
     OGRADA.extend([(v - w - 1.2, FL + DEB, v - w, FL + 1), (v + w, FL + DEB, v + w + 1.2, FL + 1), (v - w, FL + .6, v + w, FL + 1)]);          # zadnja: iza praga nema puta, inace likovi obilaze zgradu spolja
     IZLOZI[ime] = [(*sorted((lok(c), lok(d))), y0, y1) for c, d, y0, y1 in izlozi]
-    PORTALI[s] = [((c + d) / 2, (y0 + y1) / 2, FL + DEB + .02, d - c, y1 - y0, 1) for c, d, y0, y1 in IZLOZI[ime]] + [(v, 1.4, FL + DEB + .02, 2 * w, 2.6, 1)]; LOKALI[ime] = dict(u=u, v=v, pol=w, krila=krila, z=na, st=st, x=(a, b), dub=dub, vis=visina, soba=s, jako=jako)
+    PORTALI[s] = [((c + d) / 2, (y0 + y1) / 2, FL + DEB + .02, d - c, y1 - y0, 1) for c, d, y0, y1 in IZLOZI[ime]] + [(v, 1.4, FL + DEB + .02, 2 * w, 2.6, 1)]; LOKALI[ime] = dict(u=u, v=v, pol=w, krila=krila, z=na, st=st, x=(a, b), dub=dub, vis=visina, soba=s, jako=jako, uvece=uvece)
     return s, v
 
 
@@ -24,7 +24,7 @@ def zidovi(*L): ZID.extend(L)
 
 
 # ================= kafic =================
-K, KV = lokal("kafic", 147.25, 7.0, 10.5, [(147.55, 151.65, .55, 2.75), (153.35, 157.45, .55, 2.75)], jako=1.22); K0, K1 = 147.25, 157.75
+K, KV = lokal("kafic", 147.25, 7.0, 10.5, [(147.55, 151.65, .55, 2.75), (153.35, 157.45, .55, 2.75)], jako=1.22, uvece=1.2); K0, K1 = 147.25, 157.75
 SOBE.update({K + "_kuh": (K0, 110.6, 152.60, 112.88), K + "_wc": (155.0, 110.6, K1, 112.88)}); PAKET.update({K + "_kuh": K, K + "_wc": K})
 VRATA[K + "_kuh"] = dict(osa="z", na=112.88, a=147.62, b=148.47, deb=.12, sarka="a", ka=-1, sobe=(K + "_kuh", K)); VRATA[K + "_wc"] = dict(osa="z", na=112.88, a=155.75, b=156.55, deb=.12, sarka="b", ka=-1, sobe=(K + "_wc", K))
 zidovi(("z", FL, DEB, K0 - .25, K1 + .25), ("z", 112.88, .12, K0 - .25, K1 + .25), ("x", K0 - .25, .25, 110.35, FL + .25), ("x", K1, .25, 110.35, FL + .25), ("z", 110.35, .25, K0 - .25, K1 + .25), ("x", 152.60, .12, 110.6, 112.88), ("x", 154.88, .12, 110.6, 112.88))
@@ -98,7 +98,7 @@ def sjedista(_s, M, soba, pref, L, gdje, bez=(), sa={}):   # za svaki komad na k
         t = pref + k + ("abcdefgh"[br[k] - 1] if sum(q[0] == k for q in L) > 1 else "")
         for i, (u, v, h) in enumerate(K_["sjedi"], 1):
             X, Z = tacka(x, z, ry, u, v); kr = K_["vrsta"] == "krevet"; M[f"{t}{i if len(K_['sjedi']) > 1 else ''}"] = _s(soba, round(X, 3), round(Z, 3), h, (ry + (90 if kr else 0) + 180) % 360 - 180, f"{K_['ime'].lower()} {gdje}" + (f", {i}. mesto" if i > 1 else ""), prilaz=.5 if kr or not K_["zid"] else .62, **({} if kr else dict(naslon=1)), **({"sa": sa[k]} if k in sa else {}))
-        if K_["lezi"] and K_["vrsta"] == "krevet": u, v, h = K_["lezi"]; X, Z = tacka(x, z, ry, u, v); M[f"{t}_lezi"] = _s(soba, round(X, 3), round(Z, 3), h, ry, f"{K_['ime'].lower()} {gdje}, ležanje", tip="lezi", prilaz=.55)
+        if K_["lezi"] and K_["vrsta"] == "krevet": u, v, h = K_["lezi"]; X, Z = tacka(x, z, ry, u, v); M[f"{t}_lezi"] = _s(soba, round(X, 3), round(Z, 3), h, ry, f"{K_['ime'].lower()} {gdje}, ležanje", tip="lezi", prilaz=.55, sa=t)
 
 
 # ================= salon namestaja =================
@@ -152,7 +152,7 @@ def _tehnika(_s, M):
 
 
 # ================= market =================
-R_, RV = lokal("market", 209.25, 11.0, 11.5, [(217.5, 220.7, .35, 2.85), (220.9, 224.05, .35, 2.85), (226.75, 228.6, .35, 2.85)], krila=2, visina=3.4, jako=.46); R0, R1, RZ = 209.25, 220.75, 109.0
+R_, RV = lokal("market", 209.25, 11.0, 11.5, [(217.5, 220.7, .35, 2.85), (220.9, 224.05, .35, 2.85), (226.75, 228.6, .35, 2.85)], krila=2, visina=3.4, jako=.46, uvece=2.3); R0, R1, RZ = 209.25, 220.75, 109.0
 zidovi(("z", FL, DEB, R0 - .25, R1 + .25), ("z", RZ - .25, .25, R0 - .25, R1 + .25), ("x", R0 - .25, .25, RZ - .25, FL + .25), ("x", R1, .25, RZ - .25, FL + .25))
 R_GX, R_GZ, R_GL = (212.0, 214.35, 216.70), 113.0, 4.2; R_KX, R_KZ = (212.65, 215.0), 117.35; R_HLJ = (219.0, 110.0, 219.55, 112.85); R_VOC = (116.0, 4.1)          # gondole, kase, pult za hljeb, voce
 PREPREKE += [*[(x - .47, R_GZ - R_GL / 2 - .02, x + .47, R_GZ + R_GL / 2 + .02, 1.7) for x in R_GX], *[(x - .33, R_KZ - 1.07, x + .33, R_KZ + 1.07, .9) for x in R_KX], *[(x - .86, R_KZ + .02, x - .33, R_KZ + .58, 1.0) for x in R_KX], (210.55, RZ, 214.95, RZ + .74, 2.0), (215.25, RZ, 218.25, RZ + .74, 2.0), (R0, 110.80, R0 + .74, 115.0, 2.0),
