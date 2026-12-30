@@ -19,6 +19,8 @@ Igra je stranica u pregledaču, bez ikakvog prevođenja koda. `posluzi.py` daje 
 
 Mjesta (stolica, krevet, kapija) imaju imena u `svijet/mjesta.json`. Lik ide na mjesto sa `lik.idiNa('stolica2', W.t)`.
 
+**Grad je svoj svijet.** Kad se igra otvori sa `?grad`, učitaju se samo ulica i glavni lik (`osnova_grad.json`), a kuća i selo ne. Prelaz između sela i grada je ponovno otvaranje strane, pa grafička nikad ne drži oboje. Doba dana i godišnje doba u šetnji su u `SET` (`js/igra.js`), a prozori i lampe uveče u `nocniGrad` (`pogon/svijet.js`).
+
 **Novi lik ili prostor u igri** mora prvo u `osnova.json`, inače se ne učita. Bolnica i auto su napravljeni, ali još nisu na tom spisku.
 
 ## Crtanje (`pogon/`)
@@ -33,4 +35,5 @@ Prvo `bash instaliraj.sh izrada`. Za svijet treba i Blender.
 - `krojac.py`: jakne, marama i mantili skrojeni po tijelu.
 - `mjesta.py`, `kuca.py`, `novo.py`, `auto.py`, `svjetlo.py`: prostori, mjesta i svjetlo.
 - `pokreti.py`: snimljeni pokreti ljudi preneseni na likove.
+- `proba_grad.cjs`: prošeta gradom bez prozora i sačuva slike (`dan vece noc jesen zima jutro`), `tok` provjeri hodanje, sjedenje i meni, a `brzina` broj slika u sekundi.
 - `proba.cjs`: odigra kratak dio dana bez prozora i sačuva slike u `out/proba`.

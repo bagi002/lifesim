@@ -55,3 +55,6 @@ canvas{position:fixed;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);
 /* nova igra: ko si i kako se zoves */
 .likovi{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}.likovi button{font:inherit;font-size:17px;color:#f4efe7;background:#14110ee6;border:1px solid #ffffff22;border-radius:11px;padding:8px 8px 10px;cursor:pointer;text-align:center}.likovi img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:7px;margin-bottom:8px;opacity:.6;transition:opacity .2s}.likovi button:hover{border-color:#e8d6b6}.likovi .on{border-color:#e8c37a;background:#3a2f24}.likovi .on img,.likovi button:hover img{opacity:1}
 .telo .ime input{flex:1;max-width:330px;font:inherit;font-size:18px;color:#f4efe7;background:#14110ee6;border:1px solid #ffffff2a;border-radius:9px;padding:9px 13px;outline:none;user-select:text}.telo .ime input:focus{border-color:#e8c37a}.telo .ime input::placeholder{color:#ffffff55}
+
+/* setnja gradom: nema traka, novca ni zadataka, jer se samo gleda */
+#hud.setnja .k,#hud.setnja .pin{display:none}

@@ -10,7 +10,7 @@ import {izvan} from './cvrsto.js';
 import {Pokrivac} from './pokrivac.js';
 import * as HI from './hitna.js';
 const {THREE, V, S, MJ, mix, vm, clamp, sum, sum1, hs, PI, scene, cam} = K, Qt = () => new THREE.Quaternion();
-const IGRA = true, plan = window.plan = await K.json('/w/js/osnova.json');
+const IGRA = true, plan = window.plan = await K.json(SV.OSNOVA);
 
 // ---- likovi
 const OPIS = {

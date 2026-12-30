@@ -6,6 +6,7 @@ const Qt = () => new THREE.Quaternion(), RAD = PI / 180;
 export const ugaoMix = (a, b, k) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * k };
 /** Visina poda: kuca i koliba 0, terasa, stepenik, dvoriste. */
 export function pod(x, z) {
+ if (x > 120) return z > 10.4 && z < 17.1 ? -.11 : 0;          // grad: kolovoz je nizi od trotoara
  if (x > 82 && z > 12.15) return x > 93.3 && x < 97.1 && z > 14.0 && z < 15.9 ? .35 : -.14;          // kod bake: trava i put iza kapije, pod u vozilu hitne
  if (x > 26) return 0;                    // bolnica, prodavnica, put
  const u = (a, b, c, d) => x > a && x < c && z > b && z < d; if (u(-.25, -.25, 12.85, 5.45) || u(15.5, 8.5, 18.9, 11.7)) return 0;

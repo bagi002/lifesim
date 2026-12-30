@@ -2,7 +2,7 @@
 
 Tok igre: **ljeto pred fakultet, kod kuće u selu → izbor fakulteta → selidba u grad i iznajmljeni stan → posao → svoj život.** Ništa nije zaključano jednom greškom, ali svaki izbor nešto zatvori, a nešto otvori.
 
-> **Stanje 29.12.2026 u 18:20:** rad je zaustavljen dok korisnik ne javi da se nastavi. Igra još počinje u 2. godini srednje škole.
+> **Stanje 30.12.2026 u 11:30:** rad je nastavljen, ulica je u igri, a slijede tri stambene zgrade i prvi stan. Igra još počinje u 2. godini srednje škole.
 > **Redoslijed:** izgled grada bez funkcija, pa funkcije grada (oba u dijelu 2), pa novi početak (dio 1).
 
 ## 1. Početak: ljeto pred fakultet
@@ -27,7 +27,8 @@ Prave se samo prostori i stvari u njima, bez funkcija. U svakom prostoru odmah p
 1. [ ] **Ulica.** Kolovoz, trotoari, pješački prelaz, drvored, rasvjeta, klupe, kante, parkirana auta, zgrade sa obje strane. Za kasnije: autobusko stajalište, bankomat, tabla sa oglasima, mali gradilišni dio. Dan, veče sa upaljenim prozorima, kiša, sva godišnja doba.
    - **Dokle se stiglo:** model ulice je gotov: 14 zgrada sa obje strane, prolaz do servisa i magacina, ulaz u park, gradilište, stajalište, bankomat, tabla sa oglasima, klupe, bašta kafića, drveće, lampe i parkirana auta. Raspored je u `alati_izrade/grad_plan.py`, gradnja u `alati_izrade/grad.py`, a model u `svijet/grad.glb`.
    - **Popravljeno:** parkirana auta više nemaju crne pukotine, a tekst na ekranu bankomata je cio.
-   - **Ostaje za ulicu:** uvesti ulicu u igru (`pogon/svijet.js`, `js/mapa.js`, `js/osnova.json`), upaljeni prozori i lampe uveče, godišnja doba, pa „Prošetaj gradom“ u meniju. Model se u igru još ne učitava.
+   - **U igri je:** u glavnom meniju stoji „Prošetaj gradom“. Hoda se cijelom ulicom, sjeda se na klupe, stajalište i u baštu kafića. U pauzi se bira doba dana (uveče gore prozori, izlozi i lampe) i godišnje doba (lišće, opalo lišće, snijeg).
+   - **Ostaje za ulicu:** kiša, zvuk grada, i da se kroz ulaz u park vidi pravi park kad bude napravljen.
 2. [ ] **Tri stambene zgrade i prvi stan.** Svaka zgrada izgleda drugačije: ulaz, stepenište, hodnik sa vratima stanova, sandučići za račune. Ukupno bar 15 stanova. Prvi se pravi mali stan.
 3. [ ] **Namještaj, boje i podovi.** Svaki komad je zaseban model, da može da se kupi, pomjeri i okrene. Od važnijih po tri: jeftin, srednji i skup.
 4. [ ] **Ostali stanovi.** Tri veličine (garsonjera, jednosoban, dvosoban) i po dvije vrste od svake, dakle 6 različitih stanova koji se u zgradama ponavljaju. Soba kod gazdarice je jedna soba u dvosobnom stanu. Uz to i soba u domu.
